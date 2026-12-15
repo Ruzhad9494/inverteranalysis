@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Semua Station – Generation Dashboard</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#6b7585;--line:#e3e6eb}
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+h1{font-size:17px;margin:0}h1 small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+a.back{font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:5px 10px;white-space:nowrap}a.back:hover{border-color:#8aa}
+.grp{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grp>b{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+label.chip{display:flex;gap:6px;align-items:center;padding:4px 10px;border:1.5px solid var(--c,#999);border-radius:999px;cursor:pointer;user-select:none;font-weight:600;font-size:13px}
+label.chip input{accent-color:var(--c)}label.chip.on{background:color-mix(in srgb,var(--c) 14%,white)}
+label.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.tabs{display:flex;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--card);padding:6px 12px;cursor:pointer;font:inherit;color:var(--ink)}
+.tabs button+button{border-left:0}
+.tabs button:first-child{border-radius:6px 0 0 6px}.tabs button:last-child{border-radius:0 6px 6px 0}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+select{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+main{padding:18px 20px 60px;max-width:1500px;margin:auto}
+section.month{margin-bottom:28px}
+section.month h2{font-size:15px;margin:0 0 8px;display:flex;gap:6px 12px;align-items:baseline;flex-wrap:wrap}
+section.month h2 span{font-weight:400;color:var(--mut);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px 4px;cursor:zoom-in}
+.card:hover,.card:focus{border-color:#8aa;outline:none}
+.card.hl{border-color:var(--ink)}
+.card .t{font-size:11px;color:var(--mut);display:flex;gap:5px;align-items:center;min-height:18px;overflow:hidden}
+.card .t b{color:var(--ink);white-space:nowrap}.card .t .pk{margin-left:auto;white-space:nowrap}
+.card .empty{color:var(--mut);font-size:12px;padding:40px 0;text-align:center}
+svg{display:block;width:100%;height:auto}
+.big{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:18px}
+.big h3{margin:0 0 6px;font-size:14px}.big h3 .mut{font-weight:400;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600;font-size:12px}
+td.l,th.l{text-align:left}tr.hl td{background:#f1f3f6;font-weight:600}
+.wrap{overflow-x:auto}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:6px 0}.legend span{display:flex;gap:5px;align-items:center}.legend i{width:14px;height:3px;border-radius:2px}
+.legend b{font-weight:700}
+#modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:20}
+#modal.show{display:flex}#modal>div{background:#fff;border-radius:12px;padding:16px;width:min(900px,94vw);max-height:94vh;overflow:auto}
+#modal button{float:right;border:0;background:none;font-size:22px;cursor:pointer}
+.tip{position:fixed;pointer-events:none;background:#1c2430;color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;display:none;z-index:30;white-space:nowrap}
+.note{color:var(--mut);font-size:12px;margin:0 0 14px}.big .note{margin:8px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--mut)}.kpi .v{font-size:24px;font-weight:700;margin:2px 0}.kpi .v small{font-size:14px;font-weight:600;color:var(--mut)}.kpi .s{font-size:12px;color:var(--mut)}
+ul.find{margin:4px 0 0;padding-left:20px}ul.find li{margin:5px 0}
+ul.evl{margin:4px 0 0;padding-left:0;list-style:none;font-size:13px}ul.evl li{margin:5px 0}
+.bd{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:0 4px;white-space:nowrap;font-weight:600;line-height:16px}
+.bd i{width:7px;height:7px;border-radius:50%;background:var(--b)}
+table.hm{width:auto;font-size:12px}table.hm td,table.hm th{padding:4px 6px;text-align:center;border:0;border-right:2px solid #fff;border-bottom:2px solid #fff}
+table.hm td{min-width:54px;cursor:pointer}table.hm td:first-child{text-align:left;cursor:default;white-space:nowrap;font-weight:600;background:#fff}
+table.hm td.na{background:#f3f4f6;color:#9aa4b2;cursor:default}table.hm tr.sep td{border-top:8px solid #fff}
+table.hm th.hl{color:var(--ink);text-decoration:underline}
+.sl{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mut);margin:4px 0 10px}.sl i{display:block;width:220px;height:10px;border-radius:3px}
+table.cov td{text-align:center;font-size:12px;border-bottom:2px solid #fff;border-right:2px solid #fff}table.cov td:first-child{text-align:left;font-weight:600;background:#fff}
+td.warm{background:#fde8d4}
+pre{background:#f1f3f6;border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:12px}
+details summary{cursor:pointer}
+@media(max-width:700px){header{padding:8px 10px;gap:8px 14px}main{padding:12px 10px 40px}}
+</style></head><body>
+<header>
+ <h1 id="ttl"></h1>
+ <a class="back" id="back" href="../index.html"></a>
+ <div class="tabs" id="tabs"><button data-v="sum"></button><button data-v="daily"></button><button data-v="monthly"></button><button data-v="rank"></button><button data-v="p110"></button><button data-v="ev"></button></div>
+ <div class="tabs" id="langs"><button data-l="ms">BM</button><button data-l="en">EN</button></div>
+ <div class="grp" id="gSt"><b id="lSt"></b><span class="tabs" id="stBtns"></span></div>
+ <div class="grp" id="gInv"><b id="lInv"></b><span id="chips" class="grp"></span></div>
+ <div class="grp" id="gScale"><b id="lScale"></b><select id="scale"><option value="month"></option><option value="global"></option><option value="auto"></option></select></div>
+ <div class="grp" id="gMonth"><b id="lMonth"></b><select id="mf"></select></div>
+ <div class="grp" id="gCmp"><b id="lCmp"></b><select id="cmp"><option value="all"></option><option value="sib"></option></select></div>
+</header>
+<main id="main"></main>
+<div id="modal"><div><button id="mx" aria-label="Tutup">×</button><div id="mbody"></div></div></div>
+<div class="tip" id="tip"></div>
+<script src="data/stations.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const PV=window.PV;
+if(!PV){$('#main').innerHTML='<p class="note">Fail data/stations.js tidak dapat dimuatkan. / data/stations.js could not be loaded.</p>';throw new Error('PV missing')}
+// ---------- tetapan ----------
+// Warna: palet kategori yang lulus semakan buta warna (pasangan bersebelahan). Station 1-8, kemudian sub INV#1-4.
+const SC=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
+const INV=[{n:'INV#1',c:'#257de0'},{n:'INV#2',c:'#f47230'},{n:'INV#3',c:'#6a4ce2'},{n:'INV#4',c:'#008a17'}];
+const STN_CAP=2500,STN_MAX=2750,SUB_CAP=STN_CAP/4,TARIFF=0.408;
+const SCHG={1:12,2:12,3:13,4:12,5:13,6:12,7:13,8:13},CHG_M='2026-11'; // tarikh tukar ke 110% (sama dengan dashboard asal)
+const POS='#2370cd',NEG='#e5484d',HI='#f47230';
+const STAT={outage:'#dc3c3d',nofile:'#dc3c3d',trip:'#f18a59',stale:'#fbb315',night:'#fbb315',gap:'#fbb315',fix:'#9aa4b2',supp:'#9aa4b2'};
+const MONTHS=PV.months,NM=MONTHS.length,H0=PV.hours[0],H1=PV.hours[1],HS=[];for(let h=H0;h<=H1;h++)HS.push(h);
+const pad=n=>String(n).padStart(2,'0'),HX=HS.map(h=>pad(h)+':00');
+const STS=Object.keys(PV.stations).map(Number).sort((a,b)=>a-b);
+// ---------- bahasa ----------
+let LANG='ms';try{const sv=localStorage.getItem('lang');if(sv==='en'||sv==='ms')LANG=sv}catch(e){}
+const MNL={ms:['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
+const MNS={ms:['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
+const DOW={ms:['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
+const DOWL={ms:['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'],en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']};
+const TX={
+title:['Semua Station – Generation Dashboard','All Stations – Generation Dashboard'],
+sub:['{r} · 8 station × 4 sub unit · bacaan P(kW) setiap jam · paparan {h0}:00–{h1}:00','{r} · 8 stations × 4 sub units · hourly P(kW) readings · showing {h0}:00–{h1}:00'],
+back:['← Dashboard Inverter 1','← Inverter 1 dashboard'],
+v_sum:['Ringkasan','Summary'],v_daily:['Harian','Daily'],v_monthly:['Purata Bulanan','Monthly Average'],v_rank:['Ranking Sub','Sub Ranking'],v_p110:['Analisis 110%','110% Analysis'],v_ev:['Event & Data','Events & Data'],
+lSt:['Station','Station'],lInv:['Sub unit','Sub unit'],lScale:['Skala Y','Y scale'],lMonth:['Bulan','Month'],lCmp:['Banding dengan','Compare with'],
+s1:['Sama dalam bulan','Same within month'],s2:['Sama semua bulan','Same across all months'],s3:['Auto setiap hari','Auto per day'],
+cmpAll:['Median semua sub','Median of all subs'],cmpSib:['3 sub lain dalam station sama','Other 3 subs in the same station'],
+all:['Semua bulan','All months'],days:['hari','days'],dayU:['hari','day'],station:['Station','Station'],allSt:['Semua station','All stations'],
+k1l:['Tenaga dijana (8 station)','Energy generated (8 stations)'],k1s:['{n} bulan · tanpa {x}','{n} months · excluding {x}'],k1s0:['{n} bulan','{n} months'],
+k2l:['Purata setiap station','Average per station'],k2s:['tertinggi ST{a} · terendah ST{b} (hari biasa)','highest ST{a} · lowest ST{b} (normal days)'],
+k3l:['Puncak station tertinggi','Highest station peak'],k3s:['ST{s} · {w} · {p}% daripada 2,500 kW','ST{s} · {w} · {p}% of 2,500 kW'],
+k4l:['Anggaran tenaga hilang','Estimated energy lost'],k4s:['≈ RM{rm} pada RM0.408/kWh · outage + trip sub','≈ RM{rm} at RM0.408/kWh · outages + sub trips'],
+k5l:['Liputan data','Data coverage'],k5v:['{a} / {b} fail','{a} / {b} files'],k5s:['{n} bacaan · {x}','{n} readings · {x}'],k5sup:['{d} hari ST1 daripada dashboard asal','{d} ST1 days from the original dashboard'],
+fTitle:['Penemuan utama','Key findings'],
+f1:['<b>ST{a}</b> paling tinggi ({va} kWh/hari) dan <b>ST{b}</b> paling rendah ({vb} kWh/hari) pada hari biasa, beza {d}%.','<b>ST{a}</b> is the highest ({va} kWh/day) and <b>ST{b}</b> the lowest ({vb} kWh/day) on normal days, a {d}% gap.'],
+f2:['<b>{s}</b> tiada penjanaan dari {a} hingga {b}. Anggaran tenaga hilang <b>{mwh} MWh</b> (≈ RM{rm}).','<b>{s}</b> produced nothing from {a} to {b}. Estimated energy lost <b>{mwh} MWh</b> (≈ RM{rm}).'],
+f3:['Sub yang konsisten rendah (bawah −3% berbanding median semua sub dalam sekurang-kurangnya 3/4 bulan): <b>{l}</b>.','Consistently low subs (below −3% vs the median of all subs in at least 3/4 of months): <b>{l}</b>.'],
+f3b:['Keempat-empat sub <b>{l}</b> lebih tinggi daripada median hampir setiap bulan. Ini kesan tahap station (contohnya saiz DC atau keadaan tapak), bukan masalah satu sub.','All four subs of <b>{l}</b> are above the median almost every month. This is a station-level effect (for example DC size or site conditions), not a single-sub problem.'],
+f4:['{n} kes sub trip (satu sub ~0 kW sedangkan 3 sub lain menjana, 1–{h} jam). Paling kerap: <b>{top}</b> ({k} kali).','{n} sub trips (one sub at ~0 kW while the other 3 run, 1–{h} hours). Most frequent: <b>{top}</b> ({k} times).'],
+f5:['Tiada fail dalam Drive: {l}.','No file in Drive: {l}.'],f5sup:['ST1 Ogos 2026 diisi daripada data dashboard asal.','ST1 August 2026 is filled from the original dashboard data.'],
+f6:['Puncak station tertinggi {pk} kW ({p}% daripada 2,500 kW). Had 100% tidak pernah dicapai pada bacaan jam. Lihat tab Analisis 110%.','The highest station peak is {pk} kW ({p}% of 2,500 kW). The 100% limit is never reached in the hourly readings. See the 110% Analysis tab.'],
+f6b:['Ada bacaan jam station yang mencapai 2,500 kW. Lihat tab Analisis 110%.','Some hourly station readings reach 2,500 kW. See the 110% Analysis tab.'],
+stackTitle:['Tenaga bulanan setiap station (MWh)','Monthly energy per station (MWh)'],
+incNote:['Nombor atas bar = jumlah semua station. * = bulan tidak lengkap: {l}.','Number above each bar = total of all stations. * = incomplete month: {l}.'],
+tblTitle:['Tenaga bulanan (MWh)','Monthly energy (MWh)'],thMonth:['Bulan','Month'],plant:['Plant','Plant'],tot:['Jumlah','Total'],
+kwhDayN:['kWh/hari (hari biasa)','kWh/day (normal days)'],nDays:['Hari data','Days of data'],kwhDay:['kWh/hari','kWh/day'],
+suppMark:['* ST1 Ogos 2026 daripada data dashboard asal, bukan folder Drive.','* ST1 August 2026 is from the original dashboard data, not the Drive folder.'],
+sumNote:['Tenaga = jumlah bacaan P(kW) setiap jam (dianggap purata sejam), selepas pembersihan data. Hari biasa = hari yang semua 8 station ada data, tidak termasuk hari outage.','Energy = sum of hourly P(kW) readings (treated as hourly averages), after data cleaning. Normal days = days with data for all 8 stations, excluding outage days.'],
+dailyNote:['Klik kad untuk besarkan. Nilai kanan atas = kW puncak sub pertama yang ditanda. Jalur kelabu = tiada bacaan (bukan 0). Label kecil = event pada hari itu.','Click a card to enlarge. Top-right value = peak kW of the first ticked sub. Grey band = no reading (not 0). Small labels = events on that day.'],
+noFile:['Tiada fail untuk station ini pada bulan ini.','No file for this station in this month.'],noFileS:['tiada fail','no file'],
+mSub:['Sub unit','Sub unit'],mPeak:['Puncak (kW)','Peak (kW)'],mHour:['Jam puncak','Peak hour'],mDay:['Jumlah hari (kWh)','Day total (kWh)'],mVsMed:['vs median 4 sub','vs median of 4 subs'],mGap:['Jam kosong','Empty hours'],
+stTotal:['Station (4 sub)','Station (4 subs)'],evOnDay:['Event pada hari ini','Events on this day'],
+monNote:['Purata kW setiap jam dikira daripada semua hari dalam bulan (termasuk hari mendung). Jam tanpa bacaan tidak dikira. Garis oren tebal = bulan yang dipilih.','Hourly average kW is calculated from all days in the month (including cloudy days). Hours without a reading are left out. Thick orange line = selected month.'],
+cmpT:[' – purata harian setiap bulan',' – daily average per month'],panel:['Purata harian setiap bulan (sub ditanda)','Daily average per month (ticked subs)'],sumT:[' – ringkasan bulanan',' – monthly summary'],
+thDays:['Hari','Days'],thPeakAvg:['Puncak purata (kW)','Average peak (kW)'],thAvgDay:['Purata kWh / hari','Average kWh / day'],thMWh:['Jumlah (MWh)','Total (MWh)'],thLow:['Hari terendah (kWh)','Lowest day (kWh)'],
+thVsAll:['vs median semua sub','vs median of all subs'],thVsSib:['vs 3 sub lain','vs other 3 subs'],
+rankNote:['Setiap sub dibanding dengan median kWh/hari semua sub dalam bulan yang sama, atau dengan 3 sub lain dalam station yang sama. Cara ini kurangkan kesan cuaca. Klik petak heatmap atau bar untuk buka carta harian sub itu.','Each sub is compared with the median kWh/day of all subs in the same month, or with the other 3 subs in the same station. This reduces weather effects. Click a heatmap cell or a bar to open that sub\'s daily charts.'],
+hmTitle:['Heatmap: % beza kWh/hari setiap sub mengikut bulan','Heatmap: % difference in kWh/day per sub by month'],hmAvg:['Purata','Average'],
+lower:['lebih rendah','lower'],higher:['lebih tinggi','higher'],
+rkTitle:['Ranking sub – {p}','Sub ranking – {p}'],rkTbl:['Jadual ranking','Ranking table'],thSub:['Sub','Sub'],thLowM:['Bulan < −3%','Months < −3%'],thTrips:['Trip','Trips'],thMax:['kW maks','Max kW'],
+p110Note:['Had 100% = 2,500 kW dan had 110% = 2,750 kW setiap station. Tarikh tukar ke 110% ikut dashboard asal: {g}. Sebelum = 1 Nov hingga sehari sebelum tukar. Selepas = sehari selepas tukar hingga hujung bulan. Hari tukar tidak dikira.','100% limit = 2,500 kW and 110% limit = 2,750 kW per station. Change dates to 110% follow the original dashboard: {g}. Before = 1 Nov to the day before the change. After = the day after the change to month end. The change day is left out.'],
+noNov:['Data November 2026 tiada, jadi analisis 110% tidak dapat dibuat.','There is no November 2026 data, so the 110% analysis cannot be done.'],
+kfA:['Puncak station tertinggi dalam semua data ialah <b>{pk} kW</b> (ST{s}, {w}) = <b>{p}%</b> daripada 2,500 kW. Sepanjang {n} bulan, tiada bacaan jam yang sampai 2,500 kW.','The highest station peak in all the data is <b>{pk} kW</b> (ST{s}, {w}) = <b>{p}%</b> of 2,500 kW. Over {n} months, no hourly reading reaches 2,500 kW.'],
+kfA2:['{n} bacaan jam station mencapai 2,500 kW atau lebih.','{n} hourly station readings reach 2,500 kW or more.'],
+kfB:['Selepas tukar ke 110%, puncak tertinggi setiap station dalam November 2026 antara <b>{a}–{b} kW</b>, jauh di bawah 2,500 kW. Jadi kesan 110% belum boleh dinilai dengan data ini. Perlu tunggu bulan irradiance tinggi (contohnya Mac–April).','After the change to 110%, each station\'s highest peak in November 2026 is between <b>{a}–{b} kW</b>, well below 2,500 kW. So the effect of 110% cannot be judged with this data yet. It needs high-irradiance months (for example March–April).'],
+kfC:['Bacaan sub tertinggi <b>{pk} kW</b> ({sub}, {w}), hampir sama dengan 625 kW (2,500 ÷ 4). Kalau had dikenakan pada setiap sub, sub ini mungkin sudah sampai had. Perlu spesifikasi inverter dan data resolusi lebih halus untuk sahkan.','The highest sub reading is <b>{pk} kW</b> ({sub}, {w}), almost exactly 625 kW (2,500 ÷ 4). If the limit applies to each sub, this sub may already be at its limit. The inverter specification and finer-resolution data are needed to confirm.'],
+kfD:['Nota: bacaan setiap jam tidak menunjukkan puncak sebenar di antara jam.','Note: hourly readings do not show the actual peaks between the hours.'],
+novTitle:['Puncak harian setiap station, November 2026 (kW)','Daily peak per station, November 2026 (kW)'],chgL:['Tukar {d}: {l}','Change {d}: {l}'],
+baTitle:['Sebelum vs selepas tukar (November 2026)','Before vs after the change (November 2026)'],thChg:['Tarikh tukar','Change date'],before:['Sebelum','Before'],after:['Selepas','After'],
+avgPk:['purata puncak','avg peak'],maxPk:['Puncak maks','Max peak'],share:['sumbangan','share'],dShare:['Beza sumbangan','Share change'],
+baNote:['Puncak = bacaan jam station tertinggi setiap hari (kW). Sumbangan = kWh station ÷ kWh 8 station pada hari yang sama, untuk kurangkan kesan cuaca.','Peak = highest hourly station reading each day (kW). Share = station kWh ÷ kWh of all 8 stations on the same days, to reduce weather effects.'],
+ymTitle:['Puncak bulanan setiap station (kW)','Monthly peak per station (kW)'],ymNote:['Bold = puncak tertinggi station itu. Petak berwarna dengan ▲ = 95% atau lebih daripada 2,500 kW.','Bold = that station\'s highest peak. Shaded cell with ▲ = 95% or more of 2,500 kW.'],
+subTitle:['Puncak setiap sub berbanding 625 kW (2,500 ÷ 4)','Peak per sub vs 625 kW (2,500 ÷ 4)'],thWhen:['Bila','When'],thPct625:['% daripada 625','% of 625'],thH95:['Jam ≥95%','Hours ≥95%'],thNovAfter:['Puncak Nov selepas tukar','Nov peak after change'],
+evNote:['Senarai ini dijana automatik oleh skrip data. kWh outage = anggaran tenaga hilang (nisbah biasa station × purata station lain pada jam yang sama). kWh trip = beza dengan median 3 sub lain. kWh beku dan malam = bacaan yang dibuang semasa pembersihan. RM = kWh × RM0.408 (tarif dalam tab Proposal dashboard asal).','This list is generated automatically by the data script. Outage kWh = estimated energy lost (the station\'s usual ratio × the other stations\' average at the same hour). Trip kWh = difference from the median of the other 3 subs. Frozen and night kWh = readings removed during cleaning. RM = kWh × RM0.408 (the tariff in the original dashboard\'s Proposal tab).'],
+covTitle:['Liputan data (station × bulan)','Data coverage (station × month)'],
+cv_ok:['ok','ok'],cv_night:['malam','night'],cv_gap:['siang','day'],cv_supp:['lain','other'],cv_none:['tiada','none'],
+cvL_ok:['lengkap','complete'],cvL_night:['ada jurang waktu malam sahaja','night-time gaps only'],cvL_gap:['ada jurang waktu siang','daytime gaps'],cvL_supp:['data daripada sumber lain','data from another source'],cvL_none:['tiada fail','no file'],
+evTitle:['Event','Events'],thType:['Jenis','Type'],thDur:['Tempoh','Duration'],thDesc:['Keterangan','Description'],
+gapTitle:['Jurang data ({n} tetingkap)','Data gaps ({n} windows)'],gapNoteN:['Semua jurang jatuh pada waktu malam (kebanyakannya Ahad 23:00 hingga Isnin 05:00), jadi tiada kesan pada tenaga.','All gaps fall at night (mostly Sunday 23:00 to Monday 05:00), so they have no effect on energy.'],
+thHrs:['Jam','Hours'],
+cleanTitle:['Peraturan pembersihan data','Data cleaning rules'],
+c1:['Bacaan "--" dan jam tanpa baris disimpan sebagai kosong (jurang), bukan 0.','"--" readings and hours with no row are kept as empty (gaps), not 0.'],
+c2:['Nilai sama berulang 3 jam atau lebih (>1 kW) dianggap beku. Nilai pertama disimpan; selebihnya jadi 0 (malam) atau kosong (siang).','The same value repeated for 3 hours or more (>1 kW) is treated as frozen. The first value is kept; the rest become 0 (night) or empty (day).'],
+c3:['Bacaan positif waktu malam (20:00–05:00) dijadikan 0.','Positive readings at night (20:00–05:00) are set to 0.'],
+c4:['Outage dan trip disimpan sebagai data sebenar (0 kW) dan ditanda sebagai event.','Outages and trips are kept as real data (0 kW) and flagged as events.'],
+c5:['Fail yang lajur masanya teranjak atau tiada dibetulkan semasa jana data (event "Fail dibetulkan").','Files with a shifted or missing time column are fixed when the data is built ("File repaired" events).'],
+filesTitle:['Fail sumber ({n})','Source files ({n})'],thFile:['Fail','File'],thMode:['Keadaan','State'],thRows:['Baris','Rows'],thDash:['Sel "--"','"--" cells'],
+md_normal:['biasa','normal'],md_shifted:['lajur Time teranjak','Time column shifted'],md_rebuilt:['masa dibina semula','times rebuilt'],
+updTitle:['Cara kemas kini data','How to update the data'],
+upd1:['Muat turun folder Drive data P(kW) (dengan semua subfolder bulan). Kemudian dari root repo, jalankan:','Download the Drive P(kW) data folder (with all month subfolders). Then, from the repo root, run:'],
+upd2:['Skrip akan tulis semula allplant/data/stations.js. Commit fail itu dan page ini terus guna data baharu.','The script rewrites allplant/data/stations.js. Commit that file and this page uses the new data straight away.'],
+built:['Data dijana {d}.','Data built {d}.'],
+ty_outage:['Outage station','Station outage'],ty_trip:['Sub trip','Sub trip'],ty_nofile:['Fail tiada','Missing file'],ty_stale:['Bacaan beku','Frozen readings'],ty_night:['Bacaan malam','Night readings'],ty_fix:['Fail dibetulkan','File repaired'],ty_supp:['Sumber lain','Other source'],ty_gap:['Jurang data','Data gap'],
+b_outage:['outage','outage'],b_stale:['beku','frozen'],b_night:['malam','night'],b_gap:['jurang','gap'],b_supp:['sumber lain','other source'],b_fix:['dibetulkan','repaired'],b_nofile:['tiada fail','no file'],bTrip:['trip {i}','trip {i}'],
+dOutage:['Tiada penjanaan pada jam siang dari {a} hingga {b}. Anggaran hilang: {by}.','No generation during daylight hours from {a} to {b}. Estimated loss: {by}.'],
+dTrip:['{i} ~0 kW selama {h} jam sedangkan 3 sub lain menjana.','{i} at ~0 kW for {h} h while the other 3 subs were generating.'],
+dStale:['Nilai sama berulang pada {n} sub ({s} station). Bacaan berulang dibuang.','The same value repeated on {n} subs ({s} stations). The repeated readings were removed.'],
+dNight:['Bacaan positif waktu malam pada {i} ({k} kWh), dijadikan 0.','Positive night readings on {i} ({k} kWh), set to 0.'],
+dFixShift:['Lajur Time dalam fail teranjak satu baris. Masa dibetulkan semasa jana data.','The Time column in the file is shifted by one row. Times were corrected when building the data.'],
+dFixRebuilt:['Fail tiada lajur Time. Masa dibina semula dari 1hb bulan, satu baris sejam.','The file has no Time column. Times were rebuilt from the 1st of the month, one row per hour.'],
+dFixSwap:['Satu sel masa ditukar oleh Excel jadi tarikh dengan hari dan bulan tertukar. Sudah dibetulkan.','One time cell was turned into a date by Excel with day and month swapped. It has been corrected.'],
+dNofile:['Tiada fail {m} dalam folder Drive.','No {m} file in the Drive folder.'],
+dSupp:['{n} hari ST1 diambil daripada data dashboard asal (index.html). Sumber asal data itu belum disahkan.','{n} ST1 days taken from the original dashboard data (index.html). The original source of that data is not confirmed.'],
+dGapN:['Tiada bacaan {h} jam, waktu malam. Tiada kesan pada tenaga.','No reading for {h} hour(s), at night. No effect on energy.'],
+dGapD:['Tiada bacaan {h} jam, termasuk jam siang.','No reading for {h} hour(s), including daytime hours.'],
+hrsU:['jam','h'],daysU:['hari','days'],monthU:['bulan','month']
+};
+const t=k=>(TX[k]||[k,k])[LANG==='ms'?0:1];
+const tf=(k,o)=>t(k).replace(/\{(\w+)\}/g,(_,x)=>o[x]!=null?o[x]:'');
+// ---------- format ----------
+const rnd=(v,d)=>{const r=Math.round(v*Math.pow(10,d))/Math.pow(10,d);return r===0?0:r};
+const fmt=(v,d=0)=>v==null||isNaN(v)?'–':rnd(+v,d).toLocaleString('en',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(v,d=1)=>{if(v==null||isNaN(v))return'–';const r=rnd(v,d);return(r>0?'+':'')+fmt(r,d)+'%'};
+const mLong=mi=>{const[y,m]=MONTHS[mi].split('-');return MNL[LANG][+m-1]+' '+y};
+const mShortY=mi=>{const[y,m]=MONTHS[mi].split('-');return MNS[LANG][+m-1]+' '+y.slice(2)};
+const ymLabel=s=>{const[y,m]=s.split('-');return MNL[LANG][+m-1]+' '+y};
+const dmy=s=>s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4)+(s.length>10?' '+s.slice(11,16):'');
+const dowOf=d=>new Date(d+'T00:00:00').getDay();
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const median=a=>{const b=a.filter(v=>v!=null).sort((x,y)=>x-y),n=b.length;return n?(n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2):null};
+const mean=a=>{const b=a.filter(v=>v!=null);return b.length?b.reduce((x,y)=>x+y,0)/b.length:null};
+const maxOf=(a,dflt=0)=>a.reduce((m,v)=>v!=null&&(m==null||v>m)?v:m,dflt);
+function nice(v){if(!(v>9.6))return 10;const m=Math.pow(10,Math.floor(Math.log10(v)));for(const f of[1,1.2,1.5,2,2.5,3,3.5,4,5,6,8,10])if(f*m>=v*1.04)return Math.round(f*m*1e6)/1e6;return 10*m}
+// langkah gridline yang bulat (1, 2, 2.5, 5 × 10^k), paling banyak 8 selang
+function ticksFor(ymax){for(let k=-1;k<=8;k++)for(const f of[1,2,2.5,5]){const st=f*Math.pow(10,k),n=ymax/st;if(Math.abs(n-Math.round(n))<1e-9&&n<=8)return st}return ymax/4}
+const tickList=ymax=>{const st=ticksFor(ymax),a=[];for(let v=0;v<=ymax+1e-9;v+=st)a.push(v);return a};
+function stRange(a){const s=[...a].sort((x,y)=>x-y);if(s.length>2&&s.every((v,i)=>!i||v===s[i-1]+1))return`ST${s[0]}–ST${s[s.length-1]}`;return s.map(x=>'ST'+x).join(', ')}
+const stList=a=>a.length===STS.length?t('allSt'):stRange(a);
+// ---------- data ----------
+const D={},DI={},BYM={};
+STS.forEach(s=>{DI[s]={};D[s]=PV.stations[s].split('\n').filter(Boolean).map(l=>{const p=l.split('|');
+  const inv=p.slice(1,5).map(x=>x.split(',').map(v=>v===''?null:+v));
+  const k=inv.map(a=>a.reduce((x,y)=>x+(y||0),0));
+  const tot=HS.map((_,j)=>{let a=0,n=0;inv.forEach(r=>{if(r[j]!=null){a+=r[j];n++}});return n?a:null});
+  let pk=0,pkH=null;tot.forEach((v,j)=>{if(v!=null&&v>pk){pk=v;pkH=HS[j]}});
+  const o={d:p[0],mi:MONTHS.indexOf(p[0].slice(0,7)),inv,k,kwh:k[0]+k[1]+k[2]+k[3],tot,pk,pkH,nul:inv.reduce((a,r)=>a+r.filter(v=>v==null).length,0)};
+  DI[s][o.d]=o;return o});
+ BYM[s]=MONTHS.map((_,mi)=>D[s].filter(x=>x.mi===mi))});
+const DM={},KM={},SMK={};
+STS.forEach(s=>{DM[s]=MONTHS.map((_,mi)=>BYM[s][mi].length);
+ KM[s]=[0,1,2,3].map(i=>MONTHS.map((_,mi)=>DM[s][mi]?BYM[s][mi].reduce((a,d)=>a+d.k[i],0):null));
+ SMK[s]=MONTHS.map((_,mi)=>DM[s][mi]?KM[s][0][mi]+KM[s][1][mi]+KM[s][2][mi]+KM[s][3][mi]:null)});
+// % beza kWh/hari setiap sub: vs median semua sub (all) dan vs median 3 sub lain dalam station (sib)
+const DEV={all:{},sib:{}};STS.forEach(s=>{DEV.all[s]=[[],[],[],[]];DEV.sib[s]=[[],[],[],[]]});
+MONTHS.forEach((_,mi)=>{const per=[];STS.forEach(s=>{if(DM[s][mi])[0,1,2,3].forEach(i=>per.push(KM[s][i][mi]/DM[s][mi]))});const med=median(per);
+ STS.forEach(s=>[0,1,2,3].forEach(i=>{if(!DM[s][mi]){DEV.all[s][i][mi]=null;DEV.sib[s][i][mi]=null;return}
+  const v=KM[s][i][mi]/DM[s][mi],sib=median([0,1,2,3].filter(x=>x!==i).map(x=>KM[s][x][mi]/DM[s][mi]));
+  DEV.all[s][i][mi]=med?(v/med-1)*100:null;DEV.sib[s][i][mi]=sib?(v/sib-1)*100:null}))});
+// event
+const EV=PV.events;
+function evDates(e){const f=e.from.slice(0,10),to=e.to.slice(0,10);if(f.length<10)return[];const out=[];let x=Date.parse(f+'T00:00:00Z');const end=Date.parse(to+'T00:00:00Z');
+ while(x<=end){out.push(new Date(x).toISOString().slice(0,10));x+=864e5}return out}
+const EVD={},EVM={};
+EV.forEach(e=>{evDates(e).forEach(d=>e.st.forEach(s=>(EVD[s+'|'+d]=EVD[s+'|'+d]||[]).push(e)));if(e.from.length===7)e.st.forEach(s=>(EVM[s+'|'+e.from]=EVM[s+'|'+e.from]||[]).push(e))});
+function evWhen(e){if(e.from.length===7)return ymLabel(e.from);if(e.from===e.to)return dmy(e.from);
+ if(e.from.length>10&&e.from.slice(0,10)===e.to.slice(0,10))return dmy(e.from)+'–'+e.to.slice(11,16);return dmy(e.from)+' – '+dmy(e.to)}
+function evDur(e){if(e.from.length===7)return'1 '+t('monthU');
+ if(e.from.length>10){const h=(Date.parse(e.to.replace(' ','T')+':00Z')-Date.parse(e.from.replace(' ','T')+':00Z'))/36e5+1;return fmt(e.hrs||h)+' '+t('hrsU')}
+ return fmt(evDates(e).length)+' '+t('daysU')}
+function evDesc(e){switch(e.t){
+ case'outage':{const sp=Object.values(e.span||{})[0]||[e.from,e.to];const by=Object.entries(e.by||{}).map(([s,v])=>`ST${s} ${fmt(v)} kWh`).join(', ');return tf('dOutage',{a:dmy(sp[0]),b:dmy(sp[1]),by})}
+ case'trip':return tf('dTrip',{i:INV[e.inv-1].n,h:e.hrs});
+ case'stale':return tf('dStale',{n:e.inv,s:e.st.length});
+ case'night':return tf('dNight',{i:INV[e.inv-1].n,k:fmt(e.kwh)});
+ case'fix':return e.mode==='shifted'?t('dFixShift'):e.mode==='rebuilt'?t('dFixRebuilt'):t('dFixSwap');
+ case'nofile':return tf('dNofile',{m:ymLabel(e.from)});
+ case'supp':return tf('dSupp',{n:e.days});
+ case'gap':return tf(e.night?'dGapN':'dGapD',{h:e.hrs})}return''}
+const bdText=e=>e.t==='trip'?tf('bTrip',{i:INV[e.inv-1].n}):t('b_'+e.t);
+const badge=(e,txt)=>`<span class="bd" style="--b:${STAT[e.t]}"><i></i>${txt||bdText(e)}</span>`;
+function badges(s,d){const seen=new Set();return(EVD[s+'|'+d]||[]).filter(e=>!(e.t==='gap'&&e.night)).filter(e=>{const k=e.t+(e.t==='trip'?e.inv:'');if(seen.has(k))return false;seen.add(k);return true}).slice(0,2).map(e=>badge(e)).join('')}
+// ---------- carta ----------
+function smooth(pts,lo,hi){if(pts.length<2)return'';const cy=v=>Math.max(lo,Math.min(hi,v)).toFixed(1);let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+ for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2,k=.18;
+  d+=`C${(p1[0]+(p2[0]-p0[0])*k).toFixed(1)},${cy(p1[1]+(p2[1]-p0[1])*k)} ${(p2[0]-(p3[0]-p1[0])*k).toFixed(1)},${cy(p2[1]-(p3[1]-p1[1])*k)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}
+ return d}
+// series: [{name,color,vals:[n] (null = tiada bacaan),w,straight,dash}]
+function chart(series,{w=240,h=130,ymax=10,small=true,id,refs=[],vlines=[],xs=HX,xlab,fill=true,gaps=true,straight=false}={}){
+ const n=xs.length,L=small?28:52,R=small?8:26,T=small?6:14,B=small?16:28,iw=w-L-R,ih=h-T-B;
+ const X=i=>L+iw*i/Math.max(1,n-1),Y=v=>T+ih*(1-Math.max(0,Math.min(v,ymax))/ymax);
+ let s=`<svg viewBox="0 0 ${w} ${h}" ${id?`data-id="${id}"`:''} font-size="${small?8:11}" fill="#6b7585" role="img">`;
+ if(gaps){const half=iw/Math.max(1,n-1)/2;for(let i=0;i<n;i++)if(series.some(se=>se.vals[i]==null)){const x0=Math.max(L,X(i)-half),x1=Math.min(w-R,X(i)+half);s+=`<rect x="${x0.toFixed(1)}" y="${T}" width="${(x1-x0).toFixed(1)}" height="${ih}" fill="#eceff3"/>`}}
+ const ticks=small?[0,ymax/2,ymax]:tickList(ymax);
+ ticks.forEach(v=>s+=`<line x1="${L}" x2="${w-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#e8ebef"/><text x="${L-4}" y="${(Y(v)+3).toFixed(1)}" text-anchor="end">${fmt(v)}</text>`);
+ const lab=xlab||((i)=>{const hh=HS[i];if(hh==null)return null;return small?(hh%3===0?pad(hh):null):pad(hh)+':00'});
+ for(let i=0;i<n;i++){const lb=lab(i);if(lb!=null)s+=`<text x="${X(i).toFixed(1)}" y="${h-(small?4:8)}" text-anchor="middle">${lb}</text>`}
+ vlines.forEach(v=>{if(v.i<0)return;const x=X(v.i);s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${T+ih}" stroke="#9aa4b2" stroke-dasharray="3 3"/>`+(small?'':`<text x="${x+4}" y="${T+11+(v.dy||0)}" fill="#1c2430">${v.label}</text>`)});
+ refs.forEach(r=>s+=`<line x1="${L}" x2="${w-R}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="${r.color}" stroke-dasharray="6 4" stroke-width="1.2"/>`+(small?'':`<text x="${w-R-4}" y="${Y(r.v)-4}" text-anchor="end" fill="#1c2430">${r.label}</text>`));
+ const nSolid=series.filter(x=>!x.dash).length;
+ series.forEach(se=>{const segs=[];let cur=[];se.vals.forEach((v,i)=>{if(v==null){if(cur.length)segs.push(cur);cur=[]}else cur.push([X(i),Y(v)])});if(cur.length)segs.push(cur);
+  const sw=se.w||(small?1.4:2.2);
+  segs.forEach(pts=>{if(pts.length===1){s+=`<circle cx="${pts[0][0].toFixed(1)}" cy="${pts[0][1].toFixed(1)}" r="${small?1.6:2.6}" fill="${se.color}"/>`;return}
+   const dp=(straight||se.straight)?pts.map((p,k)=>(k?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(''):smooth(pts,T,T+ih);
+   if(fill&&!se.dash&&nSolid<=2)s+=`<path d="${dp}L${pts[pts.length-1][0].toFixed(1)},${Y(0)}L${pts[0][0].toFixed(1)},${Y(0)}Z" fill="${se.color}" opacity=".10"/>`;
+   s+=`<path d="${dp}" fill="none" stroke="${se.color}" stroke-width="${sw}" ${se.dash?'stroke-dasharray="5 4"':''} stroke-linecap="round" stroke-linejoin="round"/>`})});
+ s+=`<line class="xh" x1="0" x2="0" y1="${T}" y2="${T+ih}" stroke="#6b7585" stroke-width="1" visibility="hidden"/>`;
+ return s+`<rect class="hit" x="${L}" y="${T}" width="${iw}" height="${ih}" fill="transparent"/></svg>`}
+const legend=(a,hl)=>`<div class="legend">${a.map((s,k)=>`<span><i style="background:${s.color}${k===hl?';height:5px':''}"></i>${k===hl?`<b>${s.name}</b>`:s.name}</span>`).join('')}</div>`;
+// bar bertindan: cats[n], series [{name,color,vals[n]}] dalam kWh
+function stack(cats,series,{w=1100,h=360,ymax,tipF}){const L=56,R=10,T=22,B=28,iw=w-L-R,ih=h-T-B,gw=iw/cats.length,bw=Math.min(48,gw*.62);
+ let s=`<svg viewBox="0 0 ${w} ${h}" font-size="11" fill="#6b7585" role="img">`;
+ tickList(ymax).forEach(v=>{const y=T+ih*(1-v/ymax);s+=`<line x1="${L}" x2="${w-R}" y1="${y}" y2="${y}" stroke="#e8ebef"/><text x="${L-6}" y="${y+4}" text-anchor="end">${fmt(v/1000)}</text>`});
+ s+=`<text x="${L-6}" y="${T-10}" text-anchor="end">MWh</text>`;
+ cats.forEach((c,ci)=>{const gx=L+gw*ci+gw/2,x=gx-bw/2;let acc=0;const tot=series.reduce((a,se)=>a+(se.vals[ci]||0),0);
+  s+=`<text x="${gx}" y="${h-9}" text-anchor="middle">${c}</text>`;
+  series.forEach(se=>{const v=se.vals[ci];if(!v)return;const y0=T+ih*(1-acc/ymax),y1=T+ih*(1-(acc+v)/ymax);acc+=v;
+   s+=`<rect x="${x.toFixed(1)}" y="${(y1+1).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,y0-y1-2).toFixed(1)}" fill="${se.color}" data-tip="${esc(tipF(se,ci,v,tot))}"/>`});
+  if(tot)s+=`<text x="${gx}" y="${(T+ih*(1-tot/ymax)-5).toFixed(1)}" text-anchor="middle" fill="#1c2430" font-weight="600">${fmt(tot/1000)}</text>`});
+ return s+'</svg>'}
+// bar mencapah (ranking): rows [{label,v,tip,s,i}]
+function divBars(rows,{w=1100,rowH=22,lim=10}){const L=118,R=64,T=26,B=8,iw=w-L-R,h=T+B+rows.length*rowH,cx=L+iw/2,sc=iw/2/lim;
+ let s=`<svg viewBox="0 0 ${w} ${h}" font-size="11" fill="#6b7585" role="img">`;
+ [-1,-.5,0,.5,1].forEach(f=>{const x=cx+f*lim*sc;s+=`<line x1="${x}" x2="${x}" y1="${T-6}" y2="${h-B}" stroke="${f?'#e8ebef':'#c2c2c2'}"/><text x="${x}" y="${T-11}" text-anchor="middle">${pct(f*lim,Number.isInteger(f*lim)?0:1)}</text>`});
+ rows.forEach((r,k)=>{const y=T+k*rowH,v=Math.max(-lim,Math.min(lim,r.v)),x0=v<0?cx+v*sc:cx,bw=Math.max(1,Math.abs(v)*sc);
+  s+=`<g data-rs="${r.s}" data-ri="${r.i}" style="cursor:pointer" data-tip="${esc(r.tip)}"><rect x="0" y="${y}" width="${w}" height="${rowH}" fill="transparent"/>`;
+  s+=`<text x="${L-8}" y="${y+rowH/2+4}" text-anchor="end" fill="#1c2430">${r.label}</text>`;
+  s+=`<rect x="${x0.toFixed(1)}" y="${y+4}" width="${bw.toFixed(1)}" height="${rowH-8}" rx="2" fill="${r.v>=0?POS:NEG}"/>`;
+  s+=`<text x="${(v<0?x0-5:x0+bw+5).toFixed(1)}" y="${y+rowH/2+4}" text-anchor="${v<0?'end':'start'}" fill="#1c2430">${pct(r.v)}</text></g>`});
+ return s+'</svg>'}
+// warna mencapah: merah (bawah) - kelabu - biru (atas)
+function divColor(v,lim){if(v==null)return['#f3f4f6','#9aa4b2'];const k=Math.max(-1,Math.min(1,v/lim)),mid=[239,239,239],end=k>=0?[23,87,172]:[180,35,40],a=Math.abs(k);
+ const c=mid.map((m,j)=>Math.round(m+(end[j]-m)*a)),lum=(.2126*c[0]+.7152*c[1]+.0722*c[2])/255;return[`rgb(${c.join(',')})`,lum>.55?'#1c2430':'#fff']}
+const scaleLegend=lim=>`<div class="sl"><span>≤ ${pct(-lim,0)} (${t('lower')})</span><i style="background:linear-gradient(90deg,rgb(180,35,40),rgb(239,239,239),rgb(23,87,172))"></i><span>≥ ${pct(lim,0)} (${t('higher')})</span></div>`;
+function ramp(k,n){const a=[182,213,248],b=[14,61,126],f=n>1?k/(n-1):1;return`rgb(${a.map((x,j)=>Math.round(x+(b[j]-x)*f)).join(',')})`}
+// ---------- tooltip ----------
+const tip=$('#tip');let lastXh=null;
+function placeTip(e){tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=Math.max(8,e.clientY-h-14);tip.style.left=x+'px';tip.style.top=y+'px'}
+function hideXh(){if(lastXh){lastXh.setAttribute('visibility','hidden');lastXh=null}}
+document.addEventListener('mousemove',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');
+ if(el){hideXh();tip.innerHTML=el.dataset.tip;placeTip(e);return}
+ const hit=e.target.closest&&e.target.closest('.hit');if(!hit){tip.style.display='none';hideXh();return}
+ const svg=hit.ownerSVGElement,info=svg._tip;if(!info){tip.style.display='none';return}
+ const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,L=+hit.getAttribute('x'),iw=+hit.getAttribute('width'),n=info.xs.length;
+ const x=(e.clientX-r.left)*vb.width/r.width,i=Math.max(0,Math.min(n-1,Math.round((x-L)/iw*(n-1))));
+ const xh=svg.querySelector('.xh');if(xh){if(lastXh&&lastXh!==xh)hideXh();const px=L+iw*i/Math.max(1,n-1);xh.setAttribute('x1',px);xh.setAttribute('x2',px);xh.setAttribute('visibility','visible');lastXh=xh}
+ tip.innerHTML=`<b>${info.xs[i]}</b>`+info.series.map(s=>`<br><span style="color:${s.color}">●</span> ${s.name}: ${s.vals[i]==null?'–':fmt(s.vals[i],1)+' '+(info.unit||'kW')}`).join('');placeTip(e)});
+function attach(root,map){root.querySelectorAll('svg[data-id]').forEach(s=>s._tip=map[s.dataset.id])}
+// ---------- keadaan ----------
+const VIEWS=['sum','daily','monthly','rank','p110','ev'];
+let view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'sum';
+let ST=STS[0];const sel=new Set([0,1,2,3]);
+const mState={daily:String(NM-1),monthly:String(NM-1),rank:'all'};
+const SHOW={sum:[],daily:['gSt','gInv','gScale','gMonth'],monthly:['gSt','gInv','gMonth'],rank:['gMonth','gCmp'],p110:[],ev:[]};
+INV.forEach((v,i)=>{const l=document.createElement('label');l.className='chip on';l.style.setProperty('--c',v.c);
+ l.innerHTML=`<input type=checkbox checked><i></i><span>${v.n}</span>`;
+ l.querySelector('input').onchange=e=>{e.target.checked?sel.add(i):sel.delete(i);if(!sel.size){sel.add(i);e.target.checked=true}syncChips();render()};
+ $('#chips').append(l)});
+function syncChips(){document.querySelectorAll('#chips .chip').forEach((c,j)=>{c.classList.toggle('on',sel.has(j));c.querySelector('input').checked=sel.has(j)})}
+function buildSt(){$('#stBtns').innerHTML=STS.map(s=>`<button data-s="${s}" class="${s===ST?'on':''}">ST${s}</button>`).join('');
+ $('#stBtns').querySelectorAll('button').forEach(b=>b.onclick=()=>{ST=+b.dataset.s;buildSt();render()})}
+function setStatic(){document.documentElement.lang=LANG;document.title=t('title');
+ $('#ttl').innerHTML=`${t('title')}<small>${tf('sub',{r:mLong(0)+' – '+mLong(NM-1),h0:pad(H0),h1:pad(H1)})}</small>`;
+ $('#back').textContent=t('back');
+ document.querySelectorAll('#tabs button').forEach(b=>b.textContent=t('v_'+b.dataset.v));
+ $('#lSt').textContent=t('lSt');$('#lInv').textContent=t('lInv');$('#lScale').textContent=t('lScale');$('#lMonth').textContent=t('lMonth');$('#lCmp').textContent=t('lCmp');
+ [...$('#scale').options].forEach((o,i)=>o.textContent=t(['s1','s2','s3'][i]));
+ [...$('#cmp').options].forEach((o,i)=>o.textContent=t(['cmpAll','cmpSib'][i]));
+ $('#mf').innerHTML=`<option value="all">${t('all')}</option>`+MONTHS.map((_,mi)=>`<option value="${mi}">${mLong(mi)}</option>`).join('');
+ $('#mx').setAttribute('aria-label',LANG==='ms'?'Tutup':'Close');
+ document.querySelectorAll('#langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG))}
+function syncControls(){['gSt','gInv','gScale','gMonth','gCmp'].forEach(g=>$('#'+g).style.display=SHOW[view].includes(g)?'':'none');
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+ if(mState[view]!=null)$('#mf').value=mState[view]}
+function render(){syncControls();tip.style.display='none';lastXh=null;try{history.replaceState(null,'','#'+view)}catch(e){}
+ ({sum:renderSum,daily:renderDaily,monthly:renderMonthly,rank:renderRank,p110:render110,ev:renderEv})[view]()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
+document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem('lang',LANG)}catch(e){}setStatic();render()});
+$('#mf').onchange=()=>{if(mState[view]!=null)mState[view]=$('#mf').value;render()};$('#scale').onchange=render;$('#cmp').onchange=render;
+function goDaily(s,mi){ST=s;sel.clear();[0,1,2,3].forEach(i=>sel.add(i));syncChips();mState.daily=String(mi);view='daily';buildSt();render();scrollTo(0,0)}
+// ---------- Ringkasan ----------
+function bestPeak(){let b={v:0};STS.forEach(s=>D[s].forEach(d=>{if(d.pk>b.v)b={v:d.pk,s,d:d.d,h:d.pkH}}));return b}
+function renderSum(){
+ const totK=STS.reduce((a,s)=>a+D[s].reduce((x,d)=>x+d.kwh,0),0);
+ const outDays=new Set();EV.filter(e=>e.t==='outage').forEach(e=>evDates(e).forEach(d=>outDays.add(d)));
+ const allDates=[...new Set(STS.flatMap(s=>D[s].map(d=>d.d)))].sort();
+ const common=allDates.filter(d=>STS.every(s=>DI[s][d])&&!outDays.has(d));
+ const avgSt=STS.map(s=>({s,v:common.length?common.reduce((a,d)=>a+DI[s][d].kwh,0)/common.length:null})).sort((a,b)=>b.v-a.v);
+ const best=bestPeak(),loss=EV.filter(e=>e.t==='outage'||e.t==='trip').reduce((a,e)=>a+e.kwh,0);
+ const nofile=EV.filter(e=>e.t==='nofile'),missTxt=nofile.map(e=>stRange(e.st)+' '+ymLabel(e.from)).join('; ');
+ const supp=EV.filter(e=>e.t==='supp');
+ let html=`<div class="kpis">
+  <div class="kpi"><div class="l">${t('k1l')}</div><div class="v">${fmt(totK/1000)} <small>MWh</small></div><div class="s">${nofile.length?tf('k1s',{n:NM,x:missTxt}):tf('k1s0',{n:NM})}</div></div>
+  <div class="kpi"><div class="l">${t('k2l')}</div><div class="v">${fmt(mean(avgSt.map(x=>x.v)))} <small>kWh/${t('dayU')}</small></div><div class="s">${tf('k2s',{a:avgSt[0].s,b:avgSt[avgSt.length-1].s})}</div></div>
+  <div class="kpi"><div class="l">${t('k3l')}</div><div class="v">${fmt(best.v)} <small>kW</small></div><div class="s">${tf('k3s',{s:best.s,w:dmy(best.d)+' '+pad(best.h)+':00',p:fmt(best.v/STN_CAP*100,1)})}</div></div>
+  <div class="kpi"><div class="l">${t('k4l')}</div><div class="v">${fmt(loss/1000,1)} <small>MWh</small></div><div class="s">${tf('k4s',{rm:fmt(loss*TARIFF)})}</div></div>
+  <div class="kpi"><div class="l">${t('k5l')}</div><div class="v">${tf('k5v',{a:PV.stats.files,b:STS.length*NM})}</div><div class="s">${tf('k5s',{n:fmt(PV.stats.readings),x:supp.length?tf('k5sup',{d:PV.stats.supp_days}):''})}</div></div></div>`;
+ // penemuan
+ const f=[];
+ if(avgSt.length>1&&avgSt[0].v)f.push(tf('f1',{a:avgSt[0].s,va:fmt(avgSt[0].v),b:avgSt[avgSt.length-1].s,vb:fmt(avgSt[avgSt.length-1].v),d:fmt((avgSt[0].v/avgSt[avgSt.length-1].v-1)*100,1)}));
+ EV.filter(e=>e.t==='outage').forEach(e=>{const sp=Object.values(e.span||{})[0]||[e.from,e.to];f.push(tf('f2',{s:e.st.map(x=>'ST'+x).join(' & '),a:dmy(sp[0]),b:dmy(sp[1]),mwh:fmt(e.kwh/1000,1),rm:fmt(e.kwh*TARIFF)}))});
+ const weak=[],strong=[];
+ STS.forEach(s=>{let allHi=true;[0,1,2,3].forEach(i=>{const v=DEV.all[s][i].filter(x=>x!=null),low=v.filter(x=>x<-3).length,hi=v.filter(x=>x>3).length;
+  if(v.length&&low>=.75*v.length)weak.push(`ST${s} ${INV[i].n} (${low}/${v.length})`);if(!(v.length&&hi>=.75*v.length))allHi=false});if(allHi)strong.push('ST'+s)});
+ if(weak.length)f.push(tf('f3',{l:weak.join(', ')}));
+ if(strong.length)f.push(tf('f3b',{l:strong.join(', ')}));
+ const trips=EV.filter(e=>e.t==='trip');if(trips.length){const c={};trips.forEach(e=>{const k=`ST${e.st[0]} ${INV[e.inv-1].n}`;c[k]=(c[k]||0)+1});const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+  f.push(tf('f4',{n:trips.length,h:maxOf(trips.map(e=>e.hrs)),top:top[0],k:top[1]}))}
+ if(nofile.length)f.push(tf('f5',{l:missTxt})+(supp.length?' '+t('f5sup'):''));
+ f.push(best.v<STN_CAP?tf('f6',{pk:fmt(best.v),p:fmt(best.v/STN_CAP*100,1)}):t('f6b'));
+ html+=`<div class="big"><h3>${t('fTitle')}</h3><ul class="find">${f.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+ // bar bertindan
+ const ser=STS.map(s=>({name:'ST'+s,color:SC[s-1],vals:SMK[s]}));
+ const tots=MONTHS.map((_,mi)=>STS.reduce((a,s)=>a+(SMK[s][mi]||0),0));
+ const inc=MONTHS.map((_,mi)=>STS.filter(s=>!DM[s][mi]||(EVM[s+'|'+MONTHS[mi]]||[]).some(e=>e.t==='supp')));
+ const incTxt=MONTHS.map((_,mi)=>inc[mi].length?`${mShortY(mi)} (${stRange(inc[mi])})`:null).filter(Boolean).join(', ');
+ const cats=MONTHS.map((_,mi)=>mShortY(mi)+(inc[mi].length?'*':''));
+ html+=`<div class="big"><h3>${t('stackTitle')}</h3>${legend(ser)}${stack(cats,ser,{ymax:nice(maxOf(tots)),tipF:(se,mi,v,tot)=>`<b>${se.name} · ${mLong(mi)}</b><br>${fmt(v/1000,1)} MWh (${fmt(v/tot*100,1)}%)`})}${incTxt?`<p class="note">${tf('incNote',{l:incTxt})}</p>`:''}</div>`;
+ // jadual
+ let tb=`<div class="big"><h3>${t('tblTitle')}</h3><div class="wrap"><table><tr><th>${t('thMonth')}</th>${STS.map(s=>`<th><span class="dot" style="background:${SC[s-1]}"></span>ST${s}</th>`).join('')}<th>${t('plant')}</th></tr>`;
+ MONTHS.forEach((_,mi)=>{tb+=`<tr><td>${mLong(mi)}</td>${STS.map(s=>{const v=SMK[s][mi],sp=(EVM[s+'|'+MONTHS[mi]]||[]).some(e=>e.t==='supp');return`<td>${v==null?'–':fmt(v/1000,1)+(sp?'*':'')}</td>`}).join('')}<td><b>${fmt(tots[mi]/1000,1)}</b></td></tr>`});
+ tb+=`<tr><th>${t('tot')} (MWh)</th>${STS.map(s=>`<th>${fmt(D[s].reduce((a,d)=>a+d.kwh,0)/1000,1)}</th>`).join('')}<th>${fmt(totK/1000,1)}</th></tr>`;
+ tb+=`<tr><th>${t('kwhDayN')}</th>${STS.map(s=>`<th>${fmt(avgSt.find(x=>x.s===s).v)}</th>`).join('')}<th>${fmt(avgSt.reduce((a,x)=>a+x.v,0))}</th></tr>`;
+ tb+=`<tr><th>${t('nDays')}</th>${STS.map(s=>`<th>${D[s].length}</th>`).join('')}<th></th></tr></table></div><p class="note">${t('sumNote')} ${supp.length?t('suppMark'):''}</p></div>`;
+ $('#main').innerHTML=html+tb}
+// ---------- Harian ----------
+function renderDaily(){const s=ST,mf=mState.daily,sc=$('#scale').value,sl=[...sel].sort(),ms=mf==='all'?MONTHS.map((_,i)=>i):[+mf];
+ const peakOf=ds=>Math.max(1,...ds.map(d=>maxOf(sl.flatMap(i=>d.inv[i]))));
+ const gmax=nice(peakOf(D[s]));let html=`<p class="note">${t('dailyNote')}</p>`;const tipMap={};let k=0;
+ ms.forEach(mi=>{const ds=BYM[s][mi],mev=(EVM[s+'|'+MONTHS[mi]]||[]);
+  const totals=ds.length?sl.map(i=>{const v=ds.reduce((a,d)=>a+d.k[i],0);return`<b style="color:var(--ink)"><span class="dot" style="background:${INV[i].c}"></span>${INV[i].n}</b> ${fmt(v)} kWh (${fmt(v/1000,1)} MWh)`}).join(' &nbsp;·&nbsp; '):'';
+  html+=`<section class="month"><h2>ST${s} · ${mLong(mi)}<span>${ds.length?ds.length+' '+t('days')+' · '+totals:''}</span>${mev.map(e=>badge(e,t('ty_'+e.t))).join(' ')}</h2>`;
+  if(!ds.length){html+=`<p class="note">${t('noFile')}</p></section>`;return}
+  const mmax=sc==='global'?gmax:nice(peakOf(ds));html+='<div class="grid">';
+  ds.forEach(d=>{const sd=sl.map(i=>({name:INV[i].n,color:INV[i].c,vals:d.inv[i]}));
+   const ym=sc==='auto'?nice(Math.max(1,maxOf(sd.flatMap(x=>x.vals)))):mmax;const id='c'+k++;tipMap[id]={xs:HX,series:sd};
+   const pk=maxOf(d.inv[sl[0]],null);
+   html+=`<div class="card" tabindex="0" data-d="${d.d}"><div class="t"><b>${+d.d.slice(8)} ${MNS[LANG][+d.d.slice(5,7)-1]} · ${DOW[LANG][dowOf(d.d)]}</b>${badges(s,d.d)}<span class="pk">${pk==null?'–':fmt(pk)+' kW'}</span></div>${chart(sd,{ymax:ym,id})}</div>`});
+  html+='</div></section>'});
+ $('#main').innerHTML=html;attach($('#main'),tipMap);
+ document.querySelectorAll('.card[data-d]').forEach(c=>{c.onclick=()=>openDay(s,c.dataset.d);c.onkeydown=e=>{if(e.key==='Enter')openDay(s,c.dataset.d)}})}
+function openDay(s,date){const d=DI[s][date];if(!d)return;tip.style.display='none';hideXh();const sl=[...sel].sort(),sd=sl.map(i=>({name:INV[i].n,color:INV[i].c,vals:d.inv[i]}));
+ const ym=nice(Math.max(1,maxOf(sd.flatMap(x=>x.vals)))),med=median(d.k);
+ let h=`<h3 style="margin:0 0 6px">ST${s} · ${dmy(date)} (${DOWL[LANG][dowOf(date)]})</h3>${legend(sd)}${chart(sd,{w:860,h:360,ymax:ym,small:false,id:'m'})}`;
+ h+=`<table><tr><th>${t('mSub')}</th><th>${t('mPeak')}</th><th>${t('mHour')}</th><th>${t('mDay')}</th><th>${t('mVsMed')}</th><th>${t('mGap')}</th></tr>`;
+ sl.forEach(i=>{const a=d.inv[i],pk=maxOf(a,null);h+=`<tr><td><span class="dot" style="background:${INV[i].c}"></span><b>${INV[i].n}</b></td><td>${fmt(pk,1)}</td><td>${pk>0?HX[a.indexOf(pk)]:'–'}</td><td>${fmt(d.k[i])}</td><td>${pct(med?(d.k[i]/med-1)*100:null)}</td><td>${a.filter(v=>v==null).length||''}</td></tr>`});
+ h+=`<tr><th>${t('stTotal')}</th><th>${fmt(d.pk,1)}</th><th>${d.pkH==null||!d.pk?'–':pad(d.pkH)+':00'}</th><th>${fmt(d.kwh)}</th><th></th><th>${d.nul||''}</th></tr></table>`;
+ const evs=EVD[s+'|'+date]||[];if(evs.length)h+=`<h3 style="margin:14px 0 4px;font-size:13px">${t('evOnDay')}</h3><ul class="evl">${evs.map(e=>`<li>${badge(e,t('ty_'+e.t))} ${evWhen(e)}: ${evDesc(e)}</li>`).join('')}</ul>`;
+ $('#mbody').innerHTML=h;$('#modal').classList.add('show');attach($('#mbody'),{m:{xs:HX,series:sd}})}
+$('#mx').onclick=()=>$('#modal').classList.remove('show');$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('show')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('show')});
+// ---------- Purata Bulanan ----------
+function avgMonth(s,mi,i){const ds=BYM[s][mi];return HS.map((_,j)=>{let a=0,n=0;ds.forEach(d=>{const v=d.inv[i][j];if(v!=null){a+=v;n++}});return n?a/n:null})}
+function renderMonthly(){const s=ST,sl=[...sel].sort(),hm=mState.monthly==='all'?-1:+mState.monthly,AV={};let tipMap={},html=`<p class="note">${t('monNote')}</p>`;
+ const av=(mi,i)=>AV[mi+'|'+i]||(AV[mi+'|'+i]=DM[s][mi]?avgMonth(s,mi,i):HS.map(()=>null));
+ sl.forEach(i=>{const ser=MONTHS.map((_,mi)=>({name:mShortY(mi)+(DM[s][mi]?'':' (–)'),color:mi===hm?HI:ramp(mi,NM),vals:av(mi,i),w:mi===hm?3.4:1.5}));
+  const order=ser.filter((_,mi)=>mi!==hm).concat(hm>=0?[ser[hm]]:[]),ym=nice(Math.max(1,maxOf(ser.flatMap(x=>x.vals)))),id='o'+i;tipMap[id]={xs:HX,series:ser};
+  html+=`<div class="big"><h3><span class="dot" style="background:${INV[i].c}"></span>ST${s} ${INV[i].n}${t('cmpT')}</h3>${legend(ser,hm)}${chart(order,{w:1100,h:360,ymax:ym,small:false,id,fill:false,gaps:false})}</div>`});
+ const gmax=nice(Math.max(1,maxOf(MONTHS.flatMap((_,mi)=>sl.flatMap(i=>av(mi,i))))));
+ html+=`<div class="big"><h3>${t('panel')}</h3>${legend(sl.map(i=>({name:INV[i].n,color:INV[i].c})))}<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">`;
+ MONTHS.forEach((_,mi)=>{if(!DM[s][mi]){html+=`<div class="card" style="cursor:default"><div class="t"><b>${mLong(mi)}</b><span class="pk">${t('noFileS')}</span></div><div class="empty">${t('noFile')}</div></div>`;return}
+  const sd=sl.map(i=>({name:INV[i].n,color:INV[i].c,vals:av(mi,i)})),id='p'+mi;tipMap[id]={xs:HX,series:sd};
+  html+=`<div class="card${mi===hm?' hl':''}" style="cursor:default"><div class="t"><b>${mLong(mi)}</b><span class="pk">${DM[s][mi]} ${t('days')}</span></div>${chart(sd,{w:290,h:150,ymax:gmax,id})}</div>`});
+ html+='</div></div>';
+ sl.forEach(i=>{html+=`<div class="big"><h3><span class="dot" style="background:${INV[i].c}"></span>ST${s} ${INV[i].n}${t('sumT')}</h3><div class="wrap"><table><tr><th>${t('thMonth')}</th><th>${t('thDays')}</th><th>${t('thPeakAvg')}</th><th>${t('mHour')}</th><th>${t('thAvgDay')}</th><th>${t('thMWh')}</th><th>${t('thLow')}</th><th>${t('thVsAll')}</th></tr>`;
+  let gt=0,gd=0;MONTHS.forEach((_,mi)=>{const ds=BYM[s][mi];if(!ds.length){html+=`<tr><td>${mLong(mi)}</td><td colspan="7" class="l" style="color:var(--mut)">${t('noFile')}</td></tr>`;return}
+   const a=av(mi,i),pk=maxOf(a),kk=ds.map(d=>d.k[i]),tot=kk.reduce((x,y)=>x+y,0);gt+=tot;gd+=ds.length;
+   html+=`<tr${mi===hm?' class="hl"':''}><td>${mLong(mi)}</td><td>${ds.length}</td><td>${fmt(pk,1)}</td><td>${HX[a.indexOf(pk)]||'–'}</td><td>${fmt(tot/ds.length)}</td><td>${fmt(tot/1000,1)}</td><td>${fmt(Math.min(...kk))}</td><td>${pct(DEV.all[s][i][mi])}</td></tr>`});
+  html+=`<tr><th>${t('tot')}</th><th>${gd}</th><th></th><th></th><th>${fmt(gd?gt/gd:null)}</th><th>${fmt(gt/1000,1)}</th><th></th><th>${pct(mean(DEV.all[s][i]))}</th></tr></table></div></div>`});
+ $('#main').innerHTML=html;attach($('#main'),tipMap)}
+// ---------- Ranking Sub ----------
+function monthEv(s,i,mi){const m=MONTHS[mi],seen=new Set();return EV.filter(e=>(e.t==='outage'||(e.t==='trip'&&e.inv===i+1))&&e.st.includes(s)&&(e.from.slice(0,7)===m||e.to.slice(0,7)===m)).filter(e=>{const k=e.t+e.from;if(seen.has(k))return false;seen.add(k);return true}).map(e=>`<br>${t('ty_'+e.t)}: ${evWhen(e)}`).join('')}
+function renderRank(){const cmp=$('#cmp').value,mf=mState.rank,lim=10,per=mf==='all'?t('all'):mLong(+mf),ms=mf==='all'?MONTHS.map((_,i)=>i):[+mf];
+ const subs=[];STS.forEach(s=>[0,1,2,3].forEach(i=>subs.push({s,i,lab:`ST${s} ${INV[i].n}`})));
+ const metric=(x,c)=>mf==='all'?mean(DEV[c][x.s][x.i]):DEV[c][x.s][x.i][+mf];
+ subs.forEach(x=>{x.v=metric(x,cmp);x.va=metric(x,'all');x.vs=metric(x,'sib');let k=0,n=0,mx=0;
+  ms.forEach(mi=>BYM[x.s][mi].forEach(d=>{k+=d.k[x.i];n++;mx=maxOf(d.inv[x.i],mx)}));x.kd=n?k/n:null;x.mx=mx;
+  const r=DEV[cmp][x.s][x.i].filter(v=>v!=null);x.low=r.filter(v=>v<-3).length;x.nm=r.length;
+  x.trips=EV.filter(e=>e.t==='trip'&&e.st[0]===x.s&&e.inv===x.i+1&&(mf==='all'||e.from.slice(0,7)===MONTHS[+mf])).length});
+ let html=`<p class="note">${t('rankNote')}</p>`;
+ html+=`<div class="big"><h3>${t('hmTitle')} <span class="mut">(${t(cmp==='all'?'cmpAll':'cmpSib')})</span></h3>${scaleLegend(lim)}<div class="wrap"><table class="hm"><tr><th></th>${MONTHS.map((_,mi)=>`<th class="${String(mi)===mf?'hl':''}">${mShortY(mi)}</th>`).join('')}<th>${t('hmAvg')}</th></tr>`;
+ STS.forEach((s,si)=>[0,1,2,3].forEach(i=>{const row=DEV[cmp][s][i],a=mean(row),[ab,af]=divColor(a,lim);
+  html+=`<tr class="${i===0&&si?'sep':''}"><td><span class="dot" style="background:${INV[i].c}"></span>ST${s} ${INV[i].n}</td>${MONTHS.map((_,mi)=>{const v=row[mi];if(v==null)return`<td class="na">–</td>`;const[bg,fg]=divColor(v,lim);
+   return`<td style="background:${bg};color:${fg}" data-s="${s}" data-m="${mi}" data-tip="${esc(`<b>ST${s} ${INV[i].n} · ${mLong(mi)}</b><br>${pct(v)} · ${fmt(KM[s][i][mi]/DM[s][mi])} kWh/${t('dayU')}`+monthEv(s,i,mi))}">${fmt(v,1)}</td>`}).join('')}<td style="background:${ab};color:${af};font-weight:700;cursor:default">${fmt(a,1)}</td></tr>`}));
+ html+='</table></div></div>';
+ const rk=subs.filter(x=>x.v!=null).sort((a,b)=>b.v-a.v),bl=Math.max(4,Math.ceil(maxOf(rk.map(x=>Math.abs(x.v)))));
+ html+=`<div class="big"><h3>${tf('rkTitle',{p:per})} <span class="mut">(${t(cmp==='all'?'cmpAll':'cmpSib')})</span></h3>${divBars(rk.map(x=>({label:x.lab,v:x.v,s:x.s,i:x.i,tip:`<b>${x.lab}</b><br>${pct(x.v)} · ${fmt(x.kd)} kWh/${t('dayU')}`})),{lim:bl})}</div>`;
+ html+=`<div class="big"><h3>${t('rkTbl')} – ${per}</h3><div class="wrap"><table><tr><th>#</th><th class="l">${t('thSub')}</th><th>${t('thAvgDay')}</th><th>${t('thVsAll')}</th><th>${t('thVsSib')}</th><th>${t('thLowM')}</th><th>${t('thTrips')}</th><th>${t('thMax')}</th></tr>${rk.map((x,k)=>`<tr><td>${k+1}</td><td class="l"><span class="dot" style="background:${INV[x.i].c}"></span>${x.lab}</td><td>${fmt(x.kd)}</td><td>${pct(x.va)}</td><td>${pct(x.vs)}</td><td>${x.low} / ${x.nm}</td><td>${x.trips||''}</td><td>${fmt(x.mx,1)}</td></tr>`).join('')}</table></div></div>`;
+ $('#main').innerHTML=html;
+ $('#main').querySelectorAll('td[data-s]').forEach(c=>c.onclick=()=>goDaily(+c.dataset.s,c.dataset.m));
+ $('#main').querySelectorAll('g[data-rs]').forEach(g=>g.onclick=()=>{const s=+g.dataset.rs;let mi=mf==='all'?NM-1:+mf;while(mi>0&&!DM[s][mi])mi--;goDaily(s,mi)})}
+// ---------- Analisis 110% ----------
+function render110(){const nov=MONTHS.indexOf(CHG_M),mN=+CHG_M.slice(5)-1;
+ const grp={};STS.forEach(s=>(grp[SCHG[s]]=grp[SCHG[s]]||[]).push('ST'+s));
+ const gtxt=Object.entries(grp).map(([d,l])=>`${d} ${MNS[LANG][mN]} (${l.join(', ')})`).join(', ');
+ let html=`<p class="note">${tf('p110Note',{g:gtxt})}</p>`;
+ if(nov<0){$('#main').innerHTML=html+`<p class="note">${t('noNov')}</p>`;return}
+ const best=bestPeak(),nOver=STS.reduce((a,s)=>a+D[s].reduce((x,d)=>x+d.tot.filter(v=>v!=null&&v>=STN_CAP).length,0),0);
+ const aftMax=STS.map(s=>maxOf(BYM[s][nov].filter(d=>+d.d.slice(8)>SCHG[s]).map(d=>d.pk),null)).filter(v=>v!=null);
+ let bs={v:0};STS.forEach(s=>D[s].forEach(d=>d.inv.forEach((a,i)=>a.forEach((v,j)=>{if(v!=null&&v>bs.v)bs={v,s,i,d:d.d,h:HS[j]}}))));
+ html+=`<div class="big"><h3>${t('fTitle')}</h3><ul class="find"><li>${nOver?tf('kfA2',{n:fmt(nOver)}):tf('kfA',{pk:fmt(best.v),s:best.s,w:dmy(best.d)+' '+pad(best.h)+':00',p:fmt(best.v/STN_CAP*100,1),n:NM})}</li>${aftMax.length?`<li>${tf('kfB',{a:fmt(Math.min(...aftMax)),b:fmt(Math.max(...aftMax))})}</li>`:''}${bs.v>=.95*SUB_CAP?`<li>${tf('kfC',{pk:fmt(bs.v,1),sub:`ST${bs.s} ${INV[bs.i].n}`,w:dmy(bs.d)+' '+pad(bs.h)+':00'})}</li>`:''}<li>${t('kfD')}</li></ul></div>`;
+ const days=[...new Set(STS.flatMap(s=>BYM[s][nov].map(d=>d.d)))].sort();
+ const ser=STS.map(s=>({name:'ST'+s,color:SC[s-1],vals:days.map(d=>DI[s][d]?DI[s][d].pk:null)}));
+ const ym=nice(Math.max(STN_MAX,maxOf(ser.flatMap(x=>x.vals))));
+ const vl=Object.entries(grp).map(([d,l],k)=>({i:days.indexOf(CHG_M+'-'+pad(+d)),label:tf('chgL',{d:d+' '+MNS[LANG][mN],l:l.join(', ')}),dy:k*15}));
+ const xs=days.map(d=>+d.slice(8)+' '+MNS[LANG][mN]+' ('+DOW[LANG][dowOf(d)]+')');
+ html+=`<div class="big"><h3>${t('novTitle')}</h3>${legend(ser)}${chart(ser,{w:1100,h:400,ymax:ym,small:false,id:'nov',xs,xlab:i=>String(+days[i].slice(8)),refs:[{v:STN_CAP,color:'#6b7585',label:'100% · 2,500 kW'},{v:STN_MAX,color:'#dc3c3d',label:'110% · 2,750 kW'}],vlines:vl,fill:false,gaps:false,straight:true})}</div>`;
+ // sebelum vs selepas
+ const plantK=dates=>dates.reduce((a,d)=>a+STS.reduce((x,s)=>x+(DI[s][d]?DI[s][d].kwh:0),0),0);
+ const stat=arr=>{if(!arr.length)return null;const k=arr.reduce((x,d)=>x+d.kwh,0);return{avg:mean(arr.map(d=>d.pk)),max:maxOf(arr.map(d=>d.pk)),kd:k/arr.length,sh:k/plantK(arr.map(d=>d.d))*100}};
+ const cells=o=>o?`<td>${fmt(o.avg)}</td><td>${fmt(o.max)}</td><td>${fmt(o.kd)}</td><td>${fmt(o.sh,2)}%</td>`:'<td>–</td><td>–</td><td>–</td><td>–</td>';
+ let tb=`<div class="big"><h3>${t('baTitle')}</h3><div class="wrap"><table><tr><th>${t('station')}</th><th>${t('thChg')}</th><th>${t('before')}: ${t('avgPk')}</th><th>${t('before')}: ${t('maxPk').toLowerCase()}</th><th>${t('before')}: ${t('kwhDay')}</th><th>${t('before')}: ${t('share')}</th><th>${t('after')}: ${t('avgPk')}</th><th>${t('after')}: ${t('maxPk').toLowerCase()}</th><th>${t('after')}: ${t('kwhDay')}</th><th>${t('after')}: ${t('share')}</th><th>${t('dShare')}</th></tr>`;
+ STS.forEach(s=>{const ds=BYM[s][nov],c=SCHG[s],B=stat(ds.filter(d=>+d.d.slice(8)<c)),A=stat(ds.filter(d=>+d.d.slice(8)>c));
+  tb+=`<tr><td><span class="dot" style="background:${SC[s-1]}"></span>ST${s}</td><td>${c} ${MNS[LANG][mN]}</td>${cells(B)}${cells(A)}<td>${B&&A?(A.sh-B.sh>0?'+':'')+fmt(A.sh-B.sh,2)+' pp':'–'}</td></tr>`});
+ html+=tb+`</table></div><p class="note">${t('baNote')}</p></div>`;
+ // puncak bulanan
+ let yt=`<div class="big"><h3>${t('ymTitle')}</h3><div class="wrap"><table><tr><th>${t('station')}</th>${MONTHS.map((_,mi)=>`<th>${mShortY(mi)}</th>`).join('')}</tr>`;
+ STS.forEach(s=>{const pks=MONTHS.map((_,mi)=>BYM[s][mi].length?maxOf(BYM[s][mi].map(d=>d.pk)):null),mx=maxOf(pks);
+  yt+=`<tr><td><span class="dot" style="background:${SC[s-1]}"></span>ST${s}</td>${pks.map(v=>v==null?'<td>–</td>':`<td${v>=.95*STN_CAP?' class="warm"':''}>${v===mx?'<b>'+fmt(v)+'</b>':fmt(v)}${v>=.95*STN_CAP?' ▲':''}</td>`).join('')}</tr>`});
+ html+=yt+`</table></div><p class="note">${t('ymNote')}</p></div>`;
+ // puncak sub
+ const rows=[];STS.forEach(s=>[0,1,2,3].forEach(i=>{let b={v:0,d:null,h:null},n95=0;D[s].forEach(d=>d.inv[i].forEach((v,j)=>{if(v==null)return;if(v>b.v)b={v,d:d.d,h:HS[j]};if(v>=.95*SUB_CAP)n95++}));
+  rows.push({s,i,b,n95,na:maxOf(BYM[s][nov].filter(d=>+d.d.slice(8)>SCHG[s]).flatMap(d=>d.inv[i]),null)})}));
+ html+=`<div class="big"><h3>${t('subTitle')}</h3><div class="wrap"><table><tr><th>${t('thSub')}</th><th>${t('maxPk')} (kW)</th><th>${t('thWhen')}</th><th>${t('thPct625')}</th><th>${t('thH95')}</th><th>${t('thNovAfter')} (kW)</th></tr>${rows.sort((a,b)=>b.b.v-a.b.v).map(r=>`<tr><td><span class="dot" style="background:${INV[r.i].c}"></span>ST${r.s} ${INV[r.i].n}</td><td>${fmt(r.b.v,1)}</td><td>${r.b.d?dmy(r.b.d)+' '+pad(r.b.h)+':00':'–'}</td><td>${fmt(r.b.v/SUB_CAP*100,1)}%</td><td>${r.n95||''}</td><td>${fmt(r.na,1)}</td></tr>`).join('')}</table></div></div>`;
+ $('#main').innerHTML=html;attach($('#main'),{nov:{xs,series:ser}})}
+// ---------- Event & Data ----------
+function renderEv(){const CV={ok:'#e3f4e6',night:'#fff1cc',gap:'#fde2c8',supp:'#e7e9f7',none:'#f6d5d5'};
+ let html=`<p class="note">${t('evNote')} ${tf('built',{d:dmy(PV.built)})}</p>`;
+ html+=`<div class="big"><h3>${t('covTitle')}</h3><div class="wrap"><table class="cov"><tr><th>${t('station')}</th>${MONTHS.map((_,mi)=>`<th>${mShortY(mi)}</th>`).join('')}</tr>${STS.map(s=>`<tr><td>ST${s}</td>${MONTHS.map(m=>{const c=PV.cover[s+'|'+m]||'none';return`<td style="background:${CV[c]}">${t('cv_'+c)}</td>`}).join('')}</tr>`).join('')}</table></div>
+  <div class="legend" style="margin-top:8px">${Object.keys(CV).map(c=>`<span><i style="background:${CV[c]};height:10px;width:14px;border:1px solid #d5d9e0"></i><b>${t('cv_'+c)}</b> = ${t('cvL_'+c)}</span>`).join('')}</div></div>`;
+ const main=EV.filter(e=>e.t!=='gap'),gaps=EV.filter(e=>e.t==='gap');
+ html+=`<div class="big"><h3>${t('evTitle')} (${main.length})</h3><div class="wrap"><table><tr><th>${t('thType')}</th><th class="l">${t('station')}</th><th class="l">${t('thSub')}</th><th class="l">${t('thWhen')}</th><th>${t('thDur')}</th><th>kWh</th><th>RM</th><th class="l">${t('thDesc')}</th></tr>${main.map(e=>`<tr><td>${badge(e,t('ty_'+e.t))}</td><td class="l" style="white-space:nowrap">${stList(e.st)}</td><td class="l" style="white-space:nowrap">${e.t==='stale'?e.inv+' sub':(e.inv?INV[e.inv-1].n:'')}</td><td class="l" style="white-space:nowrap">${evWhen(e)}</td><td style="white-space:nowrap">${evDur(e)}</td><td>${e.kwh!=null?fmt(e.kwh):''}</td><td>${e.t==='outage'||e.t==='trip'?fmt(e.kwh*TARIFF):''}</td><td class="l">${evDesc(e)}</td></tr>`).join('')}</table></div></div>`;
+ if(gaps.length)html+=`<div class="big"><details><summary><b>${tf('gapTitle',{n:gaps.length})}</b></summary>${gaps.every(e=>e.night)?`<p class="note">${t('gapNoteN')}</p>`:''}<div class="wrap"><table><tr><th>${t('station')}</th><th class="l">${t('thWhen')}</th><th>${t('thHrs')}</th><th class="l">${t('thDesc')}</th></tr>${gaps.map(e=>`<tr><td>${stList(e.st)}</td><td class="l">${evWhen(e)} (${DOW[LANG][dowOf(e.from.slice(0,10))]})</td><td>${e.hrs}</td><td class="l">${evDesc(e)}</td></tr>`).join('')}</table></div></details></div>`;
+ html+=`<div class="big"><h3>${t('cleanTitle')}</h3><ul class="find">${['c1','c2','c3','c4','c5'].map(k=>`<li>${t(k)}</li>`).join('')}</ul></div>`;
+ html+=`<div class="big"><details><summary><b>${tf('filesTitle',{n:PV.files.length})}</b></summary><div class="wrap"><table><tr><th>${t('thMonth')}</th><th>${t('station')}</th><th class="l">${t('thFile')}</th><th class="l">${t('thMode')}</th><th>${t('thRows')}</th><th>${t('thDash')}</th></tr>${PV.files.map(f=>`<tr><td>${ymLabel(f.m)}</td><td>ST${f.st}</td><td class="l">${esc(f.name)}</td><td class="l">${t('md_'+f.mode)}</td><td>${fmt(f.rows)}</td><td>${f.dash||''}</td></tr>`).join('')}</table></div></details></div>`;
+ html+=`<div class="big"><h3>${t('updTitle')}</h3><p style="margin:4px 0">${t('upd1')}</p><pre>pip install openpyxl xlrd\npython3 tools/build_allplant_data.py /laluan/ke/folder-drive --root-index index.html</pre><p class="note">${t('upd2')}</p></div>`;
+ $('#main').innerHTML=html}
+// ---------- mula ----------
+setStatic();buildSt();render();
+</script>
+</body></html>
