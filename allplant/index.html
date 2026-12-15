@@ -60,18 +60,28 @@ table.cov td{text-align:center;font-size:12px;border-bottom:2px solid #fff;borde
 td.warm{background:#fde8d4}
 pre{background:#f1f3f6;border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:12px}
 details summary{cursor:pointer}
+.ib{display:flex;width:130px;height:10px;background:#f1f3f6;border-radius:3px;overflow:hidden}.ib i{display:block;height:100%}.ib i+i{margin-left:1px}
+tr[data-fs]{cursor:pointer}tr[data-fs]:hover td{background:#f6f8fb}tr.sel td{background:#eaf1fb}tr.warn td{background:#fff4ec}
+.tc{display:inline-block;min-width:38px;padding:1px 4px;border-radius:3px;text-align:center;font-size:11px;margin-right:2px}
+.lg2{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:6px 0}.lg2 span{display:flex;gap:5px;align-items:center}.lg2 i{width:12px;height:10px;border-radius:2px}
+ul.vd{margin:8px 0 12px;padding-left:20px}ul.vd li{margin:5px 0}
+.picker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 4px;font-size:12px;color:var(--mut)}.picker .tabs button{padding:4px 10px}
+.big h4{margin:16px 0 6px;font-size:13px}.mut2{color:var(--mut);font-size:12px;font-weight:400}.nw{white-space:nowrap}
+td.hint{font-size:12px;min-width:260px;white-space:normal;text-align:left}
+#fk2{scroll-margin-top:130px}
 @media(max-width:700px){header{padding:8px 10px;gap:8px 14px}main{padding:12px 10px 40px}}
 </style></head><body>
 <header>
  <h1 id="ttl"></h1>
  <a class="back" id="back" href="../index.html"></a>
- <div class="tabs" id="tabs"><button data-v="sum"></button><button data-v="daily"></button><button data-v="monthly"></button><button data-v="rank"></button><button data-v="p110"></button><button data-v="ev"></button></div>
+ <div class="tabs" id="tabs"><button data-v="focus"></button><button data-v="sum"></button><button data-v="daily"></button><button data-v="monthly"></button><button data-v="rank"></button><button data-v="p110"></button><button data-v="ev"></button></div>
  <div class="tabs" id="langs"><button data-l="ms">BM</button><button data-l="en">EN</button></div>
  <div class="grp" id="gSt"><b id="lSt"></b><span class="tabs" id="stBtns"></span></div>
  <div class="grp" id="gInv"><b id="lInv"></b><span id="chips" class="grp"></span></div>
  <div class="grp" id="gScale"><b id="lScale"></b><select id="scale"><option value="month"></option><option value="global"></option><option value="auto"></option></select></div>
  <div class="grp" id="gMonth"><b id="lMonth"></b><select id="mf"></select></div>
  <div class="grp" id="gCmp"><b id="lCmp"></b><select id="cmp"><option value="all"></option><option value="sib"></option></select></div>
+ <div class="grp" id="gPer"><b id="lPer"></b><select id="per"></select></div>
 </header>
 <main id="main"></main>
 <div id="modal"><div><button id="mx" aria-label="Tutup">×</button><div id="mbody"></div></div></div>
@@ -184,7 +194,75 @@ dNofile:['Tiada fail {m} dalam folder Drive.','No {m} file in the Drive folder.'
 dSupp:['{n} hari ST1 diambil daripada data dashboard asal (index.html). Sumber asal data itu belum disahkan.','{n} ST1 days taken from the original dashboard data (index.html). The original source of that data is not confirmed.'],
 dGapN:['Tiada bacaan {h} jam, waktu malam. Tiada kesan pada tenaga.','No reading for {h} hour(s), at night. No effect on energy.'],
 dGapD:['Tiada bacaan {h} jam, termasuk jam siang.','No reading for {h} hour(s), including daytime hours.'],
-hrsU:['jam','h'],daysU:['hari','days'],monthU:['bulan','month']
+hrsU:['jam','h'],daysU:['hari','days'],monthU:['bulan','month'],
+// ---- tab Fokus ----
+v_focus:['Fokus','Focus'],lPer:['Tempoh','Period'],
+perAll:['Semua 13 bulan','All 13 months'],perL6:['6 bulan terakhir','Last 6 months'],perL3:['3 bulan terakhir','Last 3 months'],
+perAllS:['semua 13 bulan','all 13 months'],perL6S:['6 bulan terakhir','the last 6 months'],perL3S:['3 bulan terakhir','the last 3 months'],
+fkNote:['Ikut aliran ini: Langkah 1 cari station paling teruk, Langkah 2 cari sub paling teruk dalam station itu, Langkah 3 cari sub bermasalah yang terlindung di sebalik purata station yang nampak OK. Setiap perbandingan dibuat jam demi jam dengan sub lain pada jam yang sama, jadi cuaca tak menjejaskan ranking.','Follow this flow: Step 1 finds the worst station, Step 2 the worst sub unit inside it, Step 3 the problem subs hidden behind a station average that looks fine. Every comparison is made hour by hour against the other subs at the same hour, so weather does not affect the ranking.'],
+fkK1:['Station paling teruk','Worst station'],
+fkK1s:['Jurang {k} MWh (≈ RM{rm}) · {v} berbanding station biasa','Gap {k} MWh (≈ RM{rm}) · {v} vs a typical station'],
+fkK2:['Sub paling teruk dalam {s}','Worst sub in {s}'],
+fkK2s:['{v} berbanding sub lain dalam station · {k} MWh','{v} vs the other subs in the station · {k} MWh'],
+fkK2t:['{n} trip ({k} kWh)','{n} trips ({k} kWh)'],
+fkK2ok:['beza antara sub kecil, masalahnya di peringkat station','small gap between subs, the problem is station-wide'],
+fkK3:['Station nampak OK, tapi ada sub bermasalah','Station looks fine, but a sub is not'],
+fkK3s0:['Tiada untuk tempoh ini','None in this period'],
+fkK4:['Jumlah jurang semua station','Total gap, all stations'],
+fkK4s:['≈ RM{rm} · {p}','≈ RM{rm} · {p}'],
+fkS1:['Langkah 1 · Ranking station ikut jurang tenaga','Step 1 · Stations ranked by energy gap'],
+thFkIdx:['Berbanding station biasa','vs typical station'],
+thFkShort:['Kurang hasil (MWh)','Shortfall (MWh)'],
+thFkDown:['Henti: outage + trip (MWh)','Down: outage + trip (MWh)'],
+thFkTot:['Jumlah jurang (MWh)','Total gap (MWh)'],
+thFkPe:['% daripada jangkaan','% of expected'],
+thFkTod:['Pagi · Tgh hari · Petang','Morning · Midday · Afternoon'],
+thFkType:['Jenis masalah','Problem type'],
+lgShort:['Kurang hasil masa beroperasi','Shortfall while running'],lgDown:['Henti (outage, trip)','Down (outage, trip)'],
+fkS1n:['<b>Kurang hasil</b> = tenaga yang kurang berbanding station biasa pada jam yang sama, masa station beroperasi. Ia angka bersih, jadi sub yang kuat boleh menutup sub yang lemah (sebab itu Langkah 3 wujud). <b>Henti</b> = outage dan trip daripada tab Event. Klik baris atau sel untuk buka station itu di Langkah 2.','<b>Shortfall</b> = energy below a typical station at the same hour while the station was running. It is a net figure, so a strong sub can hide a weak one (which is why Step 3 exists). <b>Down</b> = outages and trips from the Events tab. Click a row or cell to open that station in Step 2.'],
+fkHm1:['Station berbanding station biasa, ikut bulan','Station vs typical station, by month'],
+fkPart:['* {m}: rujukan tanpa {x} (tiada fail), jadi angka bulan itu kurang tepat.','* {m}: reference without {x} (no file), so that month is less precise.'],
+fkNoData:['Tiada data','No data'],
+fkS2:['Langkah 2 · Sub dalam {s}','Step 2 · Sub units in {s}'],
+fkPick:['Pilih station:','Pick a station:'],
+thFkVs:['Berbanding sub lain dalam station','vs other subs in station'],
+thFkVf:['Berbanding sub biasa (semua station)','vs typical sub (all stations)'],
+thFkSs:['Kurang berbanding sub lain (MWh)','Below other subs (MWh)'],
+thFkLow:['Bulan ≤ −2%','Months ≤ −2%'],
+thFkPk:['Puncak (kW)','Peak (kW)'],
+thFkHint:['Petunjuk semakan awal','First check'],
+fkHm2:['Ikut bulan: sub berbanding sub lain, station berbanding station biasa','By month: sub vs other subs, station vs typical station'],
+fkHm2n:['Klik sel untuk buka graf harian bulan itu.','Click a cell to open that month in the daily view.'],
+fkS3:['Langkah 3 · Sub bermasalah dalam station yang nampak OK','Step 3 · Problem subs inside stations that look fine'],
+fkS3n:['Station yang puratanya tak lebih 1% bawah station biasa, tapi ada sub yang sekurang-kurangnya 2% bawah sub lain dalam station sama, atau trip 2 kali atau lebih. Masalah begini senang terlepas kalau tengok purata station sahaja.','Stations whose average is no more than 1% below a typical station, but with a sub at least 2% below the other subs in the same station, or with 2 or more trips. These are easy to miss when looking at station averages only.'],
+fkS3e:['Tiada untuk tempoh ini.','None in this period.'],
+thFkSt:['Station (berbanding station biasa)','Station (vs typical station)'],
+tgOut:['Outage','Outage'],tgLow:['Station rendah','Station low'],tgImb:['Sub tak seimbang','Unbalanced subs'],tgSub:['Sub rendah: {i}','Low sub: {i}'],tgTrip:['Trip berulang: {i}','Repeated trips: {i}'],tgOk:['Tiada isu ketara','No clear issue'],
+vHead:['<b>{s}</b>: {v} berbanding station biasa, jurang {k} MWh (≈ RM{rm}) untuk {p}.','<b>{s}</b>: {v} vs a typical station, gap {k} MWh (≈ RM{rm}) for {p}.'],
+vAll:['Semua sub rendah dengan kadar hampir sama ({lo} hingga {hi} berbanding sub biasa). Ini masalah peringkat station, bukan satu sub.','All subs are low by a similar amount ({lo} to {hi} vs a typical sub). This is a station-level problem, not a single sub.'],
+vTod:['Corak waktu station: {h}','Station time pattern: {h}'],
+vOut:['Outage {d}: {k} MWh hilang, semua sub terjejas. Semak rekod gangguan (switchgear, transformer, grid) supaya tak berulang.','Outage {d}: {k} MWh lost, all subs affected. Review the outage records (switchgear, transformer, grid) so it does not repeat.'],
+vImb:['Purata station hampir normal tapi sub tak seimbang: {hi} paling tinggi ({hv}), {lo} paling rendah ({lv}). Semak bilangan string setiap sub dalam as-built dahulu; mungkin reka bentuk, bukan kerosakan.','The station average is close to normal but the subs are unbalanced: {hi} highest ({hv}), {lo} lowest ({lv}). Check the string count per sub in the as-built first; this may be design, not a fault.'],
+vSub:['Sub paling teruk: <b>{i}</b>, {v} berbanding sub lain dalam station (≈ {k} MWh).','Worst sub: <b>{i}</b>, {v} vs the other subs in the station (≈ {k} MWh).'],
+vSubOk:['Prestasi antara sub hampir sama (paling rendah {i}, {v}).','Sub performance is close (lowest {i}, {v}).'],
+vTrip:['{i} trip {n} kali ({k} kWh).','{i} tripped {n} times ({k} kWh).'],
+vOk:['Tiada masalah ketara untuk tempoh ini.','No clear problem in this period.'],
+hUni:['Rendah sama rata sepanjang hari. Semak string atau modul yang tak menyumbang, kotoran panel, atau beza kapasiti DC.','Uniformly low all day. Check for strings or modules not contributing, soiling, or a DC capacity difference.'],
+hMorn:['Paling teruk waktu pagi. Semak teduhan sebelah timur (pokok, rumput, struktur) dan bacaan string waktu pagi.','Worst in the morning. Check east-side shading (trees, grass, structures) and morning string readings.'],
+hMid:['Paling teruk waktu tengah hari. Semak had kuasa atau derating suhu inverter, dan sambungan kabel.','Worst at midday. Check the inverter power limit or thermal derating, and cable connections.'],
+hAft:['Paling teruk waktu petang. Semak teduhan sebelah barat, atau inverter yang makin panas sepanjang hari.','Worst in the afternoon. Check west-side shading, or an inverter that heats up through the day.'],
+hTrip:['Trip berulang. Semak log alarm inverter (kod fault), suhu dan kipas, serta rintangan penebat (Riso).','Repeated trips. Check the inverter alarm log (fault codes), temperature and fans, and insulation resistance (Riso).'],
+hImb:['Banding bilangan string sub ini dengan sub lain dalam as-built.','Compare the string count of this sub with the other subs in the as-built.'],
+hHigh:['Jauh lebih tinggi daripada sub lain, mungkin string lebih banyak.','Far above the other subs, possibly more strings.'],
+hClip:['Puncak {pk} kW hampir had {cap} kW (2,500 ÷ 4): semak sama ada ia kena clipping waktu puncak.','Peak {pk} kW is close to the {cap} kW limit (2,500 ÷ 4): check whether it clips at peak.'],
+todP:['Pagi (06:00–09:00)','Morning (06:00–09:00)'],todM:['Tengah hari (10:00–14:00)','Midday (10:00–14:00)'],todA:['Petang (15:00–19:00)','Afternoon (15:00–19:00)'],
+fkMeth:['Cara kira dan andaian','Method and assumptions'],
+fkM1:['Rujukan setiap jam = median output semua sub yang sedang beroperasi pada jam itu. Semua sub kena cuaca yang sama, jadi beza dengan rujukan ialah beza prestasi. Jam dengan rujukan bawah 20 kW (subuh dan senja) diabaikan.','Hourly reference = median output of all sub units running in that hour. All subs see the same weather, so the gap to the reference is a performance gap. Hours with a reference below 20 kW (dawn, dusk) are skipped.'],
+fkM2:['Sub dengan output bawah 10% rujukan dikira henti. Jam henti tak masuk kurang hasil; kerugian henti diambil daripada tab Event supaya angkanya sama.','A sub below 10% of the reference counts as down. Down hours are left out of the shortfall; downtime losses come from the Events tab so the figures match.'],
+fkM3:['Station: jumlah 4 sub berbanding 4 × rujukan. Sub: berbanding median sub lain dalam station yang sama pada jam yang sama.','Station: sum of its 4 subs vs 4 × the reference. Sub: vs the median of the other subs in the same station at the same hour.'],
+fkM4:['Corak waktu: pagi = bacaan 06:00–09:00, tengah hari = 10:00–14:00, petang = 15:00–19:00. Petunjuk semakan ialah titik mula, bukan diagnosis.','Time pattern: morning = readings 06:00–09:00, midday = 10:00–14:00, afternoon = 15:00–19:00. The check hints are a starting point, not a diagnosis.'],
+fkM5:['Andaian utama: setiap sub ada kapasiti DC (kWp) yang sama. Kalau tak sama, sebahagian jurang ialah beza reka bentuk, bukan kerosakan. Dengan senarai kWp atau bilangan string setiap sub, perbandingan boleh dinormalkan.','Main assumption: every sub has the same DC capacity (kWp). If not, part of the gap is a design difference, not a fault. With a list of kWp or string count per sub, the comparison can be normalised.'],
+fkM6:['Nilai RM ikut tarif RM{t}/kWh.','RM values use a tariff of RM{t}/kWh.']
 };
 const t=k=>(TX[k]||[k,k])[LANG==='ms'?0:1];
 const tf=(k,o)=>t(k).replace(/\{(\w+)\}/g,(_,x)=>o[x]!=null?o[x]:'');
@@ -227,6 +305,20 @@ MONTHS.forEach((_,mi)=>{const per=[];STS.forEach(s=>{if(DM[s][mi])[0,1,2,3].forE
  STS.forEach(s=>[0,1,2,3].forEach(i=>{if(!DM[s][mi]){DEV.all[s][i][mi]=null;DEV.sib[s][i][mi]=null;return}
   const v=KM[s][i][mi]/DM[s][mi],sib=median([0,1,2,3].filter(x=>x!==i).map(x=>KM[s][x][mi]/DM[s][mi]));
   DEV.all[s][i][mi]=med?(v/med-1)*100:null;DEV.sib[s][i][mi]=sib?(v/sib-1)*100:null}))});
+// Fokus: perbandingan jam demi jam. Rujukan = median output semua sub yang beroperasi pada jam itu
+// (semua sub kena cuaca yang sama). Sub < 10% rujukan = henti, tak dikira dalam kurang hasil.
+// Jam dengan rujukan < 20 kW (subuh/senja) diabaikan. FX[s][i][mi] simpan jumlah setiap bulan.
+const F_DOWN=0.10,F_REF=20,F_SUB=-2,F_TRIP=2,F_ST=-1,F_IMB=4,C_DOWN='#dc3c3d',C_SHORT='#6a4ce2';
+const TOD=h=>h<=9?0:h<=14?1:2; // pagi 06–09, tengah hari 10–14, petang 15–19
+const FX={};STS.forEach(s=>FX[s]=[0,1,2,3].map(()=>MONTHS.map(()=>({ar:0,rr:0,as:0,ss:0,dh:0,da:0,art:[0,0,0],rrt:[0,0,0],ast:[0,0,0],sst:[0,0,0]}))));
+[...new Set(STS.flatMap(s=>D[s].map(d=>d.d)))].forEach(dd=>{const mi=MONTHS.indexOf(dd.slice(0,7)),os=STS.map(s=>DI[s][dd]);
+ HS.forEach((h,j)=>{const all=[];os.forEach(o=>{if(o)o.inv.forEach(r=>{if(r[j]!=null)all.push(r[j])})});if(all.length<8)return;
+  const r0=median(all),run=all.filter(v=>v>=F_DOWN*r0);if(run.length<8)return;const R=median(run);if(R<F_REF)return;const q=TOD(h);
+  os.forEach((o,k)=>{if(!o)return;const s=STS[k];o.inv.forEach((r,i)=>{const a=r[j];if(a==null)return;const x=FX[s][i][mi];
+   if(a<F_DOWN*R){x.dh++;x.da+=a;return}
+   x.ar+=a;x.rr+=R;x.art[q]+=a;x.rrt[q]+=R;
+   const sib=[];o.inv.forEach((p,n)=>{if(n!==i&&p[j]!=null&&p[j]>=F_DOWN*R)sib.push(p[j])});
+   if(sib.length>=2){const m=median(sib);x.as+=a;x.ss+=m;x.ast[q]+=a;x.sst[q]+=m}})})})});
 // event
 const EV=PV.events;
 function evDates(e){const f=e.from.slice(0,10),to=e.to.slice(0,10);if(f.length<10)return[];const out=[];let x=Date.parse(f+'T00:00:00Z');const end=Date.parse(to+'T00:00:00Z');
@@ -317,11 +409,12 @@ document.addEventListener('mousemove',e=>{const el=e.target.closest&&e.target.cl
  tip.innerHTML=`<b>${info.xs[i]}</b>`+info.series.map(s=>`<br><span style="color:${s.color}">●</span> ${s.name}: ${s.vals[i]==null?'–':fmt(s.vals[i],1)+' '+(info.unit||'kW')}`).join('');placeTip(e)});
 function attach(root,map){root.querySelectorAll('svg[data-id]').forEach(s=>s._tip=map[s.dataset.id])}
 // ---------- keadaan ----------
-const VIEWS=['sum','daily','monthly','rank','p110','ev'];
-let view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'sum';
+const VIEWS=['focus','sum','daily','monthly','rank','p110','ev'];
+let view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'focus';
 let ST=STS[0];const sel=new Set([0,1,2,3]);
 const mState={daily:String(NM-1),monthly:String(NM-1),rank:'all'};
-const SHOW={sum:[],daily:['gSt','gInv','gScale','gMonth'],monthly:['gSt','gInv','gMonth'],rank:['gMonth','gCmp'],p110:[],ev:[]};
+let fPer='all',fSel=null; // tab Fokus: tempoh dan station pilihan (null = paling teruk)
+const SHOW={focus:['gPer'],sum:[],daily:['gSt','gInv','gScale','gMonth'],monthly:['gSt','gInv','gMonth'],rank:['gMonth','gCmp'],p110:[],ev:[]};
 INV.forEach((v,i)=>{const l=document.createElement('label');l.className='chip on';l.style.setProperty('--c',v.c);
  l.innerHTML=`<input type=checkbox checked><i></i><span>${v.n}</span>`;
  l.querySelector('input').onchange=e=>{e.target.checked?sel.add(i):sel.delete(i);if(!sel.size){sel.add(i);e.target.checked=true}syncChips();render()};
@@ -337,17 +430,120 @@ function setStatic(){document.documentElement.lang=LANG;document.title=t('title'
  [...$('#scale').options].forEach((o,i)=>o.textContent=t(['s1','s2','s3'][i]));
  [...$('#cmp').options].forEach((o,i)=>o.textContent=t(['cmpAll','cmpSib'][i]));
  $('#mf').innerHTML=`<option value="all">${t('all')}</option>`+MONTHS.map((_,mi)=>`<option value="${mi}">${mLong(mi)}</option>`).join('');
+ $('#lPer').textContent=t('lPer');
+ $('#per').innerHTML=[['all','perAll'],['l6','perL6'],['l3','perL3']].map(([v,k])=>`<option value="${v}">${t(k)}</option>`).join('')+MONTHS.map((_,mi)=>`<option value="${mi}">${mLong(mi)}</option>`).join('');$('#per').value=fPer;
  $('#mx').setAttribute('aria-label',LANG==='ms'?'Tutup':'Close');
  document.querySelectorAll('#langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG))}
-function syncControls(){['gSt','gInv','gScale','gMonth','gCmp'].forEach(g=>$('#'+g).style.display=SHOW[view].includes(g)?'':'none');
+function syncControls(){['gSt','gInv','gScale','gMonth','gCmp','gPer'].forEach(g=>$('#'+g).style.display=SHOW[view].includes(g)?'':'none');
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
  if(mState[view]!=null)$('#mf').value=mState[view]}
 function render(){syncControls();tip.style.display='none';lastXh=null;try{history.replaceState(null,'','#'+view)}catch(e){}
- ({sum:renderSum,daily:renderDaily,monthly:renderMonthly,rank:renderRank,p110:render110,ev:renderEv})[view]()}
+ ({focus:renderFocus,sum:renderSum,daily:renderDaily,monthly:renderMonthly,rank:renderRank,p110:render110,ev:renderEv})[view]()}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
 document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem('lang',LANG)}catch(e){}setStatic();render()});
-$('#mf').onchange=()=>{if(mState[view]!=null)mState[view]=$('#mf').value;render()};$('#scale').onchange=render;$('#cmp').onchange=render;
+$('#mf').onchange=()=>{if(mState[view]!=null)mState[view]=$('#mf').value;render()};$('#per').onchange=()=>{fPer=$('#per').value;render()};$('#scale').onchange=render;$('#cmp').onchange=render;
 function goDaily(s,mi){ST=s;sel.clear();[0,1,2,3].forEach(i=>sel.add(i));syncChips();mState.daily=String(mi);view='daily';buildSt();render();scrollTo(0,0)}
+// ---------- Fokus: station → sub ----------
+const perMonths=v=>{const a=MONTHS.map((_,i)=>i);return v==='all'?a:v==='l6'?a.slice(-6):v==='l3'?a.slice(-3):[+v]};
+const perLabel=v=>v==='all'?t('perAll'):v==='l6'?t('perL6'):v==='l3'?t('perL3'):mLong(+v);
+const perText=v=>v==='all'?t('perAllS'):v==='l6'?t('perL6S'):v==='l3'?t('perL3S'):mLong(+v);
+const mwh=k=>fmt(k/1000,1),rmv=k=>fmt(k*TARIFF);
+const inP=(e,P)=>P.includes(MONTHS.indexOf(e.from.slice(0,7)));
+const r1=(a,b)=>b>0?(a/b-1)*100:null;
+const impact=x=>x.short+x.tripK;
+function fSub(s,i,P){const o={i,ar:0,rr:0,as:0,ss:0,dh:0,da:0,ast:[0,0,0],sst:[0,0,0]};
+ P.forEach(mi=>{const x=FX[s][i][mi];o.ar+=x.ar;o.rr+=x.rr;o.as+=x.as;o.ss+=x.ss;o.dh+=x.dh;o.da+=x.da;for(let q=0;q<3;q++){o.ast[q]+=x.ast[q];o.sst[q]+=x.sst[q]}});
+ o.vf=r1(o.ar,o.rr);o.vs=r1(o.as,o.ss);o.short=Math.max(0,o.ss-o.as);o.tod=o.sst.map((v,q)=>r1(o.ast[q],v));
+ const tr=EV.filter(e=>e.t==='trip'&&e.st[0]===s&&e.inv===i+1&&inP(e,P));o.trips=tr.length;o.tripK=tr.reduce((a,e)=>a+e.kwh,0);
+ o.mv=MONTHS.map((_,mi)=>r1(FX[s][i][mi].as,FX[s][i][mi].ss));
+ const pm=P.filter(mi=>o.mv[mi]!=null);o.low=pm.filter(mi=>o.mv[mi]<=F_SUB).length;o.nm=pm.length;
+ let mx=null;P.forEach(mi=>BYM[s][mi].forEach(d=>{mx=maxOf(d.inv[i],mx)}));o.mx=mx;
+ o.flag=(o.vs!=null&&o.vs<=F_SUB)||o.trips>=F_TRIP;return o}
+function fStn(s,P){const subs=[0,1,2,3].map(i=>fSub(s,i,P)),o={s,subs,ar:0,rr:0,da:0,art:[0,0,0],rrt:[0,0,0]};
+ P.forEach(mi=>FX[s].forEach(a=>{const x=a[mi];o.ar+=x.ar;o.rr+=x.rr;o.da+=x.da;for(let q=0;q<3;q++){o.art[q]+=x.art[q];o.rrt[q]+=x.rrt[q]}}));
+ o.has=o.rr>0;o.idx=r1(o.ar,o.rr);o.short=Math.max(0,o.rr-o.ar);o.tod=o.rrt.map((v,q)=>r1(o.art[q],v));
+ o.outs=EV.filter(e=>e.t==='outage'&&e.by&&e.by[s]!=null&&inP(e,P));o.outK=o.outs.reduce((a,e)=>a+e.by[s],0);
+ o.tripK=subs.reduce((a,x)=>a+x.tripK,0);o.down=o.outK+o.tripK;o.tot=o.short+o.down;o.pe=o.has?o.tot/(o.ar+o.da+o.tot)*100:null;
+ o.mv=MONTHS.map((_,mi)=>{let a=0,r=0;FX[s].forEach(x=>{a+=x[mi].ar;r+=x[mi].rr});return r1(a,r)});
+ const vs=subs.filter(x=>x.vs!=null),vf=subs.map(x=>x.vf).filter(v=>v!=null);
+ o.hiS=vs.length?vs.reduce((m,x)=>x.vs>m.vs?x:m):null;o.loS=vs.length?vs.reduce((m,x)=>x.vs<m.vs?x:m):null;
+ o.low=o.idx!=null&&o.idx<=F_ST;
+ // purata station hampir normal tapi ada sub jauh tinggi dan jauh rendah
+ o.imb=!!(o.hiS&&o.hiS.vs>=F_IMB&&o.loS.vs<=-F_IMB&&o.idx!=null&&Math.abs(o.idx)<=-F_ST);
+ // station rendah dan semua sub rendah lebih kurang sama = masalah peringkat station
+ o.same=o.low&&!!o.hiS&&o.hiS.vs-o.loS.vs<F_IMB&&vf.length>0&&vf.every(v=>v<0);o.vfLo=vf.length?Math.min(...vf):null;o.vfHi=vf.length?Math.max(...vf):null;
+ o.hidden=o.has&&!o.low?subs.filter(x=>x.flag):[];return o}
+// corak waktu: hari rendah sama rata, atau paling teruk pagi / tengah hari / petang
+function todHint(p){if(!p||p.some(v=>v==null))return null;const mn=Math.min(...p),mx=Math.max(...p),m=(p[0]+p[1]+p[2])/3;
+ if(m>-1&&mn>-2)return null;return mx-mn<Math.max(1.5,.4*Math.abs(m))?'hUni':['hMorn','hMid','hAft'][p.indexOf(mn)]}
+const todCells=p=>p.map((v,q)=>{const[bg,fg]=divColor(v,5);return`<span class="tc" style="background:${bg};color:${fg}" data-tip="${esc(t(['todP','todM','todA'][q])+': '+pct(v))}">${v==null?'–':fmt(v,1)}</span>`}).join('');
+const fTag=(c,txt)=>`<span class="bd" style="--b:${c}"><i></i>${txt}</span>`;
+function stTags(o){if(!o.has)return`<span class="mut2">${t('fkNoData')}</span>`;const b=[];
+ if(o.outK>0)b.push(fTag(C_DOWN,t('tgOut')));
+ if(o.low)b.push(fTag(C_SHORT,t('tgLow')));
+ if(o.imb)b.push(fTag('#9aa4b2',t('tgImb')));
+ else{const lo=o.subs.filter(x=>x.vs!=null&&x.vs<=F_SUB);if(lo.length)b.push(fTag(NEG,tf('tgSub',{i:lo.map(x=>INV[x.i].n).join(', ')})))}
+ const tr=o.subs.filter(x=>x.trips>=F_TRIP);if(tr.length)b.push(fTag(STAT.trip,tf('tgTrip',{i:tr.map(x=>INV[x.i].n).join(', ')})));
+ return b.length?b.join(' '):`<span class="mut2">${t('tgOk')}</span>`}
+function subHint(o,x){const p=[];if(x.vs!=null&&x.vs<=F_SUB)p.push(t(o.imb?'hImb':(todHint(x.tod)||'hUni')));
+ if(o.imb&&x.vs!=null&&x.vs>=F_IMB){p.push(t('hHigh'));if(x.mx!=null&&x.mx>=.95*SUB_CAP)p.push(tf('hClip',{pk:fmt(x.mx,1),cap:fmt(SUB_CAP)}))}
+ if(x.trips>=F_TRIP)p.push(t('hTrip'));return p.join(' ')}
+function verdict(o){const L=[tf('vHead',{s:'ST'+o.s,v:pct(o.idx),k:mwh(o.tot),rm:rmv(o.tot),p:perText(fPer)})];
+ o.outs.forEach(e=>L.push(tf('vOut',{d:evWhen(e),k:mwh(e.by[o.s])})));
+ if(o.same){L.push(tf('vAll',{lo:pct(o.vfLo),hi:pct(o.vfHi)}));const h=todHint(o.tod);if(h)L.push(tf('vTod',{h:t(h)}))}
+ if(o.imb)L.push(tf('vImb',{hi:INV[o.hiS.i].n,hv:pct(o.hiS.vs),lo:INV[o.loS.i].n,lv:pct(o.loS.vs)}));
+ if(o.loS&&o.loS.vs<=F_SUB)L.push(tf('vSub',{i:INV[o.loS.i].n,v:pct(o.loS.vs),k:mwh(o.loS.short)}));
+ o.subs.filter(x=>x.trips>=F_TRIP).forEach(x=>L.push(tf('vTrip',{i:INV[x.i].n,n:x.trips,k:fmt(x.tripK)})));
+ const notable=o.outs.length||o.low||o.imb||(o.loS&&o.loS.vs<=F_SUB)||o.subs.some(x=>x.trips>=F_TRIP);
+ if(!notable)L.push(t('vOk'));else if(!o.same&&o.loS&&o.loS.vs>F_SUB)L.push(tf('vSubOk',{i:INV[o.loS.i].n,v:pct(o.loS.vs)}));
+ return L}
+function renderFocus(){const P=perMonths(fPer),SA=STS.map(s=>fStn(s,P)),RK=SA.filter(o=>o.has).sort((a,b)=>b.tot-a.tot);
+ let html=`<p class="note">${t('fkNote')}</p>`;
+ if(!RK.length){$('#main').innerHTML=html+`<p>${t('fkNoData')}</p>`;return}
+ const cur=SA.find(o=>o.s===fSel&&o.has)||RK[0],w=RK[0],ws=[...w.subs].sort((a,b)=>impact(b)-impact(a))[0];
+ const HID=SA.flatMap(o=>o.hidden.map(x=>({o,x}))).sort((a,b)=>impact(b.x)-impact(a.x)),totAll=RK.reduce((a,o)=>a+o.tot,0);
+ const partM=MONTHS.map((_,mi)=>STS.filter(s=>!DM[s][mi])),hl=mi=>P.length<NM&&P.includes(mi)?'hl':'';
+ const mHead=`<tr><th></th>${MONTHS.map((_,mi)=>`<th class="${hl(mi)}">${mShortY(mi)}${partM[mi].length?'*':''}</th>`).join('')}</tr>`;
+ const trip=x=>x.trips?`${x.trips} · ${fmt(x.tripK)} kWh`:'–';
+ // KPI: ikut aliran langkah 1 → 2 → 3
+ html+=`<div class="kpis">
+ <div class="kpi"><div class="l">${t('fkK1')}</div><div class="v">ST${w.s}</div><div class="s">${tf('fkK1s',{k:mwh(w.tot),rm:rmv(w.tot),v:pct(w.idx)})}</div></div>
+ <div class="kpi"><div class="l">${tf('fkK2',{s:'ST'+w.s})}</div><div class="v">${INV[ws.i].n}</div><div class="s">${tf('fkK2s',{v:pct(ws.vs),k:mwh(ws.short)})}${ws.trips?' · '+tf('fkK2t',{n:ws.trips,k:fmt(ws.tripK)}):''}${ws.flag?'':' · '+t('fkK2ok')}</div></div>
+ <div class="kpi"><div class="l">${t('fkK3')}</div><div class="v">${HID.length} <small>sub</small></div><div class="s">${HID.length?HID.map(h=>`ST${h.o.s} ${INV[h.x.i].n}`).join(', '):t('fkK3s0')}</div></div>
+ <div class="kpi"><div class="l">${t('fkK4')}</div><div class="v">${mwh(totAll)} <small>MWh</small></div><div class="s">${tf('fkK4s',{rm:rmv(totAll),p:perLabel(fPer)})}</div></div></div>`;
+ // Langkah 1
+ const maxT=Math.max(1,...RK.map(o=>o.tot));
+ html+=`<div class="big"><h3>${t('fkS1')} <span class="mut">(${perLabel(fPer)})</span></h3><div class="lg2"><span><i style="background:${C_DOWN}"></i>${t('lgDown')}</span><span><i style="background:${C_SHORT}"></i>${t('lgShort')}</span></div>
+ <div class="wrap"><table><tr><th>#</th><th class="l">${t('station')}</th><th>${t('thFkIdx')}</th><th>${t('thFkShort')}</th><th>${t('thFkDown')}</th><th>${t('thFkTot')}</th><th>≈ RM</th><th>${t('thFkPe')}</th><th class="l"></th><th class="l">${t('thFkTod')}</th><th class="l">${t('thFkType')}</th></tr>`;
+ [...RK,...SA.filter(o=>!o.has)].forEach((o,k)=>{html+=o.has?`<tr data-fs="${o.s}" class="${o.s===cur.s?'sel':''}"><td>${k+1}</td><td class="l nw"><span class="dot" style="background:${SC[o.s-1]}"></span><b>ST${o.s}</b></td><td>${pct(o.idx)}</td><td>${mwh(o.short)}</td><td>${mwh(o.down)}</td><td><b>${mwh(o.tot)}</b></td><td>${rmv(o.tot)}</td><td>${fmt(o.pe,2)}%</td>
+  <td class="l"><div class="ib" data-tip="${esc(`<b>ST${o.s}</b><br>${t('lgDown')}: ${mwh(o.down)} MWh<br>${t('lgShort')}: ${mwh(o.short)} MWh`)}"><i style="width:${(o.down/maxT*100).toFixed(1)}%;background:${C_DOWN}"></i><i style="width:${(o.short/maxT*100).toFixed(1)}%;background:${C_SHORT}"></i></div></td><td class="l nw">${todCells(o.tod)}</td><td class="l">${stTags(o)}</td></tr>`
+  :`<tr><td></td><td class="l nw"><span class="dot" style="background:${SC[o.s-1]}"></span><b>ST${o.s}</b></td><td class="l" colspan="9">${stTags(o)}</td></tr>`});
+ html+=`</table></div><h4>${t('fkHm1')}</h4>${scaleLegend(5)}<div class="wrap"><table class="hm">${mHead}`;
+ SA.forEach(o=>{html+=`<tr><td><span class="dot" style="background:${SC[o.s-1]}"></span>ST${o.s}</td>${MONTHS.map((_,mi)=>{const v=o.mv[mi];if(v==null)return'<td class="na">–</td>';const[bg,fg]=divColor(v,5);
+  return`<td style="background:${bg};color:${fg}" data-fs="${o.s}" data-tip="${esc(`<b>ST${o.s} · ${mLong(mi)}</b><br>${pct(v)} ${t('thFkIdx').toLowerCase()}`)}">${fmt(v,1)}</td>`}).join('')}</tr>`});
+ html+='</table></div>';
+ partM.forEach((ms,mi)=>{if(ms.length&&ms.length<STS.length)html+=`<p class="note">${tf('fkPart',{m:mLong(mi),x:stRange(ms)})}</p>`});
+ html+=`<p class="note">${t('fkS1n')}</p></div>`;
+ // Langkah 2
+ const cell=(v,s,mi,lab,ref)=>{if(v==null)return'<td class="na">–</td>';const[bg,fg]=divColor(v,5);return`<td style="background:${bg};color:${fg}" data-s="${s}" data-m="${mi}" data-tip="${esc(`<b>${lab} · ${mLong(mi)}</b><br>${pct(v)} ${ref}`)}">${fmt(v,1)}</td>`};
+ html+=`<div class="big" id="fk2"><h3>${tf('fkS2',{s:'ST'+cur.s})} <span class="mut">(${perLabel(fPer)})</span></h3>
+ <div class="picker">${t('fkPick')} <span class="tabs">${STS.map(s=>`<button data-fs="${s}" class="${s===cur.s?'on':''}">ST${s}</button>`).join('')}</span></div>
+ <ul class="vd">${verdict(cur).map(x=>`<li>${x}</li>`).join('')}</ul>
+ <div class="wrap"><table><tr><th class="l">${t('thSub')}</th><th>${t('thFkVs')}</th><th>${t('thFkVf')}</th><th>${t('thFkSs')}</th><th>${t('thTrips')}</th><th class="l">${t('thFkTod')}</th><th>${t('thFkLow')}</th><th>${t('thFkPk')}</th><th class="l">${t('thFkHint')}</th></tr>`;
+ [...cur.subs].sort((a,b)=>impact(b)-impact(a)).forEach(x=>{html+=`<tr class="${x.flag?'warn':''}"><td class="l nw"><span class="dot" style="background:${INV[x.i].c}"></span><b>${INV[x.i].n}</b></td><td><b>${pct(x.vs)}</b></td><td>${pct(x.vf)}</td><td>${mwh(x.short)}</td><td class="nw">${trip(x)}</td><td class="l nw">${todCells(x.tod)}</td><td>${x.nm?x.low+' / '+x.nm:'–'}</td><td>${fmt(x.mx,1)}</td><td class="hint">${subHint(cur,x)||'–'}</td></tr>`});
+ html+=`</table></div><h4>${t('fkHm2')}</h4>${scaleLegend(5)}<div class="wrap"><table class="hm">${mHead}`;
+ cur.subs.forEach(x=>{html+=`<tr><td><span class="dot" style="background:${INV[x.i].c}"></span>${INV[x.i].n}</td>${MONTHS.map((_,mi)=>cell(x.mv[mi],cur.s,mi,`ST${cur.s} ${INV[x.i].n}`,t('thFkVs').toLowerCase())).join('')}</tr>`});
+ html+=`<tr class="sep"><td><span class="dot" style="background:${SC[cur.s-1]}"></span>${t('station')}</td>${MONTHS.map((_,mi)=>cell(cur.mv[mi],cur.s,mi,'ST'+cur.s,t('thFkIdx').toLowerCase())).join('')}</tr></table></div><p class="note">${t('fkHm2n')}</p></div>`;
+ // Langkah 3
+ html+=`<div class="big"><h3>${t('fkS3')} <span class="mut">(${perLabel(fPer)})</span></h3><p class="note" style="margin:0 0 8px">${t('fkS3n')}</p>`;
+ if(!HID.length)html+=`<p>${t('fkS3e')}</p>`;
+ else{html+=`<div class="wrap"><table><tr><th class="l">${t('thFkSt')}</th><th class="l">${t('thSub')}</th><th>${t('thFkVs')}</th><th>${t('thFkSs')}</th><th>${t('thTrips')}</th><th>${t('thFkLow')}</th><th class="l">${t('thFkTod')}</th><th class="l">${t('thFkHint')}</th></tr>`;
+  HID.forEach(({o,x})=>{html+=`<tr data-fs="${o.s}"><td class="l nw"><span class="dot" style="background:${SC[o.s-1]}"></span><b>ST${o.s}</b> <span class="mut2">${pct(o.idx)}</span></td><td class="l nw"><span class="dot" style="background:${INV[x.i].c}"></span><b>${INV[x.i].n}</b></td><td><b>${pct(x.vs)}</b></td><td>${mwh(x.short)}</td><td class="nw">${trip(x)}</td><td>${x.nm?x.low+' / '+x.nm:'–'}</td><td class="l nw">${todCells(x.tod)}</td><td class="hint">${subHint(o,x)}</td></tr>`});
+  html+='</table></div>'}
+ html+=`</div><details class="big"><summary><b>${t('fkMeth')}</b></summary><ul class="find">${['fkM1','fkM2','fkM3','fkM4','fkM5'].map(k=>`<li>${t(k)}</li>`).join('')}<li>${tf('fkM6',{t:TARIFF.toFixed(3)})}</li></ul></details>`;
+ $('#main').innerHTML=html;
+ $('#main').querySelectorAll('[data-fs]').forEach(el=>el.onclick=()=>{fSel=+el.dataset.fs;render();const b=$('#fk2');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})});
+ $('#main').querySelectorAll('td[data-s][data-m]').forEach(c=>c.onclick=()=>goDaily(+c.dataset.s,c.dataset.m))}
 // ---------- Ringkasan ----------
 function bestPeak(){let b={v:0};STS.forEach(s=>D[s].forEach(d=>{if(d.pk>b.v)b={v:d.pk,s,d:d.d,h:d.pkH}}));return b}
 function renderSum(){
