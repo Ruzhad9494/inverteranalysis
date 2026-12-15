@@ -69,6 +69,21 @@ ul.vd{margin:8px 0 12px;padding-left:20px}ul.vd li{margin:5px 0}
 .big h4{margin:16px 0 6px;font-size:13px}.mut2{color:var(--mut);font-size:12px;font-weight:400}.nw{white-space:nowrap}
 td.hint{font-size:12px;min-width:260px;white-space:normal;text-align:left}
 #fk2{scroll-margin-top:130px}
+.mapw{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-start;margin-top:8px}
+.mapsvg{flex:1 1 520px;max-width:780px;overflow-x:auto}
+.mapside{flex:1 1 260px;max-width:420px;font-size:12px}
+svg.lay{min-width:500px;background:#fff}
+svg.lay rect{stroke:#fff;stroke-width:.4}
+svg.lay g.z{cursor:pointer}svg.lay g.z:hover rect{stroke:#1c2430;stroke-width:.8}
+svg.lay rect.slot{fill:#fde68a;stroke:#b7791f;stroke-width:.6;stroke-dasharray:1.6 1}
+svg.lay text{pointer-events:none;paint-order:stroke;stroke-linejoin:round;font-family:system-ui,Segoe UI,sans-serif}
+.mapside h5{margin:12px 0 4px;font-size:12px}.mapside h5:first-child{margin-top:0}
+.mapside ul{margin:0;padding:0;list-style:none}
+.mapside li{display:flex;gap:6px;align-items:center;padding:3px 4px;border-radius:4px}
+.mapside li[data-fs]{cursor:pointer}.mapside li[data-fs]:hover{background:#f6f8fb}
+.mapside .sw{flex:none;width:12px;height:10px;border-radius:2px}
+.mapside .v{margin-left:auto;padding-left:8px;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.mapside li.e{color:var(--mut)}
 @media(max-width:700px){header{padding:8px 10px;gap:8px 14px}main{padding:12px 10px 40px}}
 </style></head><body>
 <header>
@@ -87,6 +102,7 @@ td.hint{font-size:12px;min-width:260px;white-space:normal;text-align:left}
 <div id="modal"><div><button id="mx" aria-label="Tutup">×</button><div id="mbody"></div></div></div>
 <div class="tip" id="tip"></div>
 <script src="data/stations.js"></script>
+<script src="data/layout.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const PV=window.PV;
@@ -262,7 +278,35 @@ fkM2:['Sub dengan output bawah 10% rujukan dikira henti. Jam henti tak masuk kur
 fkM3:['Station: jumlah 4 sub berbanding 4 × rujukan. Sub: berbanding median sub lain dalam station yang sama pada jam yang sama.','Station: sum of its 4 subs vs 4 × the reference. Sub: vs the median of the other subs in the same station at the same hour.'],
 fkM4:['Corak waktu: pagi = bacaan 06:00–09:00, tengah hari = 10:00–14:00, petang = 15:00–19:00. Petunjuk semakan ialah titik mula, bukan diagnosis.','Time pattern: morning = readings 06:00–09:00, midday = 10:00–14:00, afternoon = 15:00–19:00. The check hints are a starting point, not a diagnosis.'],
 fkM5:['Andaian utama: setiap sub ada kapasiti DC (kWp) yang sama. Kalau tak sama, sebahagian jurang ialah beza reka bentuk, bukan kerosakan. Dengan senarai kWp atau bilangan string setiap sub, perbandingan boleh dinormalkan.','Main assumption: every sub has the same DC capacity (kWp). If not, part of the gap is a design difference, not a fault. With a list of kWp or string count per sub, the comparison can be normalised.'],
-fkM6:['Nilai RM ikut tarif RM{t}/kWh.','RM values use a tariff of RM{t}/kWh.']
+fkM6:['Nilai RM ikut tarif RM{t}/kWh.','RM values use a tariff of RM{t}/kWh.'],
+fkM5m:['Peta plant di bawah Langkah 1 guna bilangan string daripada design drawing untuk pilihan "Hasil per modul".','The plant map below Step 1 uses the string count from the design drawing for its "Output per module" option.'],
+// peta plant ikut design drawing
+mapT:['Peta plant ikut design drawing','Plant map from the design drawing'],
+mapBy:['Warna ikut:','Colour by:'],
+mapMod:['Hasil per modul','Output per module'],mapSub:['Hasil jumlah sub','Sub total output'],
+mapModN:['<b>Hasil per modul</b>: output sub dibahagi bilangan combine string dalam drawing, berbanding sub biasa pada jam yang sama. Sub yang memang kurang string tak akan nampak merah. Merah di sini = modul sedia ada hasil kurang, jadi calon semakan atau ganti modul.','<b>Output per module</b>: sub output divided by its combine string count from the drawing, vs a typical sub at the same hour. A sub that simply has fewer strings will not show red. Red here = the existing modules produce less, so they are candidates for inspection or replacement.'],
+mapSubN:['<b>Hasil jumlah sub</b>: output sub berbanding sub biasa, sama dengan lajur "Berbanding sub biasa (semua station)" di Langkah 2. Sub yang merah di sini tapi normal dalam "Hasil per modul" sebenarnya kurang string, jadi calon tambah modul.','<b>Sub total output</b>: sub output vs a typical sub, the same as the "vs typical sub (all stations)" column in Step 2. A sub that is red here but normal in "Output per module" has fewer strings, so it is a candidate for adding modules.'],
+mapL1:['Per modul ≤ −2%: calon semakan / ganti modul','Per module ≤ −2%: inspect / replace modules'],
+mapL2:['Kurang combine string (CS) daripada standard {n} (nilai = jumlah sub): calon tambah modul','Fewer combine strings (CS) than the standard {n} (value = sub total): add modules'],
+mapL2v:['kurang {d} CS ({m} modul)','{d} CS short ({m} modules)'],
+mapL3:['Per modul ≥ +4%: semak bilangan string sebenar atau meter','Per module ≥ +4%: check the actual string count or the meter'],
+mapL0:['Tiada untuk tempoh ini','None in this period'],
+mapSlotH:['Cadangan dalam drawing (kotak kuning)','Proposal in the drawing (yellow boxes)'],
+mapSlotS:['{n} slot · {m} modul, berdekatan {w}','{n} slots · {m} modules, next to {w}'],
+mapLgSlot:['Slot cadangan tambah modul','Proposed module slot'],
+mapTpMod:['Per modul','Per module'],mapTpSub:['Jumlah sub','Sub total'],
+mapTpCS:['{cs} combine string · {m} modul · {kwp} kWp (DC/AC {r})','{cs} combine strings · {m} modules · {kwp} kWp (DC/AC {r})'],
+mapTpPk:['Puncak {pk} kW ({p}% daripada {cap} kW)','Peak {pk} kW ({p}% of {cap} kW)'],
+mapTpCell:['Kotak {l} · CB{c} · string {a} & {b}','Box {l} · CB{c} · strings {a} & {b}'],
+mapTpFix:['drawing tulis {o}, dah dibetulkan','drawing says {o}, corrected'],
+mapTpSlot:['<b>Slot cadangan tambah modul</b><br>1 slot = 1 combine string = 40 modul<br>Berdekatan {w}','<b>Proposed module slot</b><br>1 slot = 1 combine string = 40 modules<br>Next to {w}'],
+mapTpNo:['Tiada data untuk tempoh ini','No data for this period'],
+mapC1:['Calon semakan / ganti modul','Candidate for module inspection / replacement'],
+mapC2:['Kurang {d} combine string daripada standard: calon tambah modul','{d} combine strings below the standard: candidate for adding modules'],
+mapC3:['Jauh atas sub biasa walaupun dah ikut bilangan string: semak bilangan string sebenar atau meter','Far above a typical sub even per module: check the actual string count or the meter'],
+mapN1:['Warna ikut sub inverter sebab SCADA hanya rekod output setiap sub, jadi semua kotak dalam satu sub sama warna. Untuk cari CB atau string yang bermasalah, perlu bacaan arus CB/string atau ujian di site (IR/drone, IV curve).','Colour is per sub inverter because SCADA only records each sub\'s output, so every box in a sub shares one colour. To find the CB or string at fault you need CB/string current readings or site tests (IR/drone, IV curve).'],
+mapN2:['Hanya prestasi masa beroperasi. Outage dan trip tak dikira sebab itu bukan isu modul. Skala sama dengan heatmap di atas (±5%). Klik kotak atau senarai untuk buka station itu di Langkah 2.','Running performance only. Outages and trips are left out because they are not module issues. Same scale as the heatmap above (±5%). Click a box or a list item to open that station in Step 2.'],
+mapN3:['Sumber: design drawing plant layout. 1 kotak = 1 combine string = 2 string × 20 modul 345 W. {n} label ST4 yang tersalah tulis dalam drawing dah dibetulkan; hover kotak untuk tengok.','Source: plant layout design drawing. 1 box = 1 combine string = 2 strings × 20 modules of 345 W. {n} ST4 labels mistyped in the drawing were corrected; hover a box to see.']
 };
 const t=k=>(TX[k]||[k,k])[LANG==='ms'?0:1];
 const tf=(k,o)=>t(k).replace(/\{(\w+)\}/g,(_,x)=>o[x]!=null?o[x]:'');
@@ -305,18 +349,26 @@ MONTHS.forEach((_,mi)=>{const per=[];STS.forEach(s=>{if(DM[s][mi])[0,1,2,3].forE
  STS.forEach(s=>[0,1,2,3].forEach(i=>{if(!DM[s][mi]){DEV.all[s][i][mi]=null;DEV.sib[s][i][mi]=null;return}
   const v=KM[s][i][mi]/DM[s][mi],sib=median([0,1,2,3].filter(x=>x!==i).map(x=>KM[s][x][mi]/DM[s][mi]));
   DEV.all[s][i][mi]=med?(v/med-1)*100:null;DEV.sib[s][i][mi]=sib?(v/sib-1)*100:null}))});
+// Layout plant (design drawing, data/layout.js): kotak S-I-C-a/b = 1 combine string = 2 string × 20 modul.
+// NSTR[s][i] = bilangan combine string setiap sub. Tanpa layout.js, anggap 54 (standard) dan peta tak dipapar.
+const LAY=window.LAYOUT||null,LC=LAY?LAY.cells.split(';').map(r=>r.split(',').map(Number)):[];
+const NSTR={};STS.forEach(s=>NSTR[s]=[54,54,54,54]);
+if(LAY){const n={};LC.forEach(c=>{const k=c[4]+'-'+c[5];n[k]=(n[k]||0)+1});STS.forEach(s=>NSTR[s]=NSTR[s].map((v,i)=>n[s+'-'+(i+1)]||v))}
+const STD_CS=Math.max(...STS.flatMap(s=>NSTR[s])),MOD_CS=40,MOD_KW=0.345;
 // Fokus: perbandingan jam demi jam. Rujukan = median output semua sub yang beroperasi pada jam itu
 // (semua sub kena cuaca yang sama). Sub < 10% rujukan = henti, tak dikira dalam kurang hasil.
 // Jam dengan rujukan < 20 kW (subuh/senja) diabaikan. FX[s][i][mi] simpan jumlah setiap bulan.
 const F_DOWN=0.10,F_REF=20,F_SUB=-2,F_TRIP=2,F_ST=-1,F_IMB=4,C_DOWN='#dc3c3d',C_SHORT='#6a4ce2';
 const TOD=h=>h<=9?0:h<=14?1:2; // pagi 06–09, tengah hari 10–14, petang 15–19
-const FX={};STS.forEach(s=>FX[s]=[0,1,2,3].map(()=>MONTHS.map(()=>({ar:0,rr:0,as:0,ss:0,dh:0,da:0,art:[0,0,0],rrt:[0,0,0],ast:[0,0,0],sst:[0,0,0]}))));
+// rn = rujukan per modul untuk peta plant: median output per combine string × bilangan combine string sub itu.
+const FX={};STS.forEach(s=>FX[s]=[0,1,2,3].map(()=>MONTHS.map(()=>({ar:0,rr:0,rn:0,as:0,ss:0,dh:0,da:0,art:[0,0,0],rrt:[0,0,0],ast:[0,0,0],sst:[0,0,0]}))));
 [...new Set(STS.flatMap(s=>D[s].map(d=>d.d)))].forEach(dd=>{const mi=MONTHS.indexOf(dd.slice(0,7)),os=STS.map(s=>DI[s][dd]);
  HS.forEach((h,j)=>{const all=[];os.forEach(o=>{if(o)o.inv.forEach(r=>{if(r[j]!=null)all.push(r[j])})});if(all.length<8)return;
   const r0=median(all),run=all.filter(v=>v>=F_DOWN*r0);if(run.length<8)return;const R=median(run);if(R<F_REF)return;const q=TOD(h);
+  const ps=[];os.forEach((o,k)=>{if(o)o.inv.forEach((r,i)=>{if(r[j]!=null&&r[j]>=F_DOWN*R)ps.push(r[j]/NSTR[STS[k]][i])})});const Rs=median(ps);
   os.forEach((o,k)=>{if(!o)return;const s=STS[k];o.inv.forEach((r,i)=>{const a=r[j];if(a==null)return;const x=FX[s][i][mi];
    if(a<F_DOWN*R){x.dh++;x.da+=a;return}
-   x.ar+=a;x.rr+=R;x.art[q]+=a;x.rrt[q]+=R;
+   x.ar+=a;x.rr+=R;x.rn+=Rs*NSTR[s][i];x.art[q]+=a;x.rrt[q]+=R;
    const sib=[];o.inv.forEach((p,n)=>{if(n!==i&&p[j]!=null&&p[j]>=F_DOWN*R)sib.push(p[j])});
    if(sib.length>=2){const m=median(sib);x.as+=a;x.ss+=m;x.ast[q]+=a;x.sst[q]+=m}})})})});
 // event
@@ -400,7 +452,7 @@ const tip=$('#tip');let lastXh=null;
 function placeTip(e){tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=Math.max(8,e.clientY-h-14);tip.style.left=x+'px';tip.style.top=y+'px'}
 function hideXh(){if(lastXh){lastXh.setAttribute('visibility','hidden');lastXh=null}}
 document.addEventListener('mousemove',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');
- if(el){hideXh();tip.innerHTML=el.dataset.tip;placeTip(e);return}
+ if(el){hideXh();const lc=e.target.getAttribute&&e.target.getAttribute('data-lc');tip.innerHTML=el.dataset.tip+(lc!=null?lcLine(+lc):'');placeTip(e);return}
  const hit=e.target.closest&&e.target.closest('.hit');if(!hit){tip.style.display='none';hideXh();return}
  const svg=hit.ownerSVGElement,info=svg._tip;if(!info){tip.style.display='none';return}
  const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,L=+hit.getAttribute('x'),iw=+hit.getAttribute('width'),n=info.xs.length;
@@ -451,17 +503,17 @@ const mwh=k=>fmt(k/1000,1),rmv=k=>fmt(k*TARIFF);
 const inP=(e,P)=>P.includes(MONTHS.indexOf(e.from.slice(0,7)));
 const r1=(a,b)=>b>0?(a/b-1)*100:null;
 const impact=x=>x.short+x.tripK;
-function fSub(s,i,P){const o={i,ar:0,rr:0,as:0,ss:0,dh:0,da:0,ast:[0,0,0],sst:[0,0,0]};
- P.forEach(mi=>{const x=FX[s][i][mi];o.ar+=x.ar;o.rr+=x.rr;o.as+=x.as;o.ss+=x.ss;o.dh+=x.dh;o.da+=x.da;for(let q=0;q<3;q++){o.ast[q]+=x.ast[q];o.sst[q]+=x.sst[q]}});
- o.vf=r1(o.ar,o.rr);o.vs=r1(o.as,o.ss);o.short=Math.max(0,o.ss-o.as);o.tod=o.sst.map((v,q)=>r1(o.ast[q],v));
+function fSub(s,i,P){const o={i,ar:0,rr:0,rn:0,as:0,ss:0,dh:0,da:0,ast:[0,0,0],sst:[0,0,0]};
+ P.forEach(mi=>{const x=FX[s][i][mi];o.ar+=x.ar;o.rr+=x.rr;o.rn+=x.rn;o.as+=x.as;o.ss+=x.ss;o.dh+=x.dh;o.da+=x.da;for(let q=0;q<3;q++){o.ast[q]+=x.ast[q];o.sst[q]+=x.sst[q]}});
+ o.vf=r1(o.ar,o.rr);o.vn=r1(o.ar,o.rn);o.vs=r1(o.as,o.ss);o.short=Math.max(0,o.ss-o.as);o.tod=o.sst.map((v,q)=>r1(o.ast[q],v));
  const tr=EV.filter(e=>e.t==='trip'&&e.st[0]===s&&e.inv===i+1&&inP(e,P));o.trips=tr.length;o.tripK=tr.reduce((a,e)=>a+e.kwh,0);
  o.mv=MONTHS.map((_,mi)=>r1(FX[s][i][mi].as,FX[s][i][mi].ss));
  const pm=P.filter(mi=>o.mv[mi]!=null);o.low=pm.filter(mi=>o.mv[mi]<=F_SUB).length;o.nm=pm.length;
  let mx=null;P.forEach(mi=>BYM[s][mi].forEach(d=>{mx=maxOf(d.inv[i],mx)}));o.mx=mx;
  o.flag=(o.vs!=null&&o.vs<=F_SUB)||o.trips>=F_TRIP;return o}
-function fStn(s,P){const subs=[0,1,2,3].map(i=>fSub(s,i,P)),o={s,subs,ar:0,rr:0,da:0,art:[0,0,0],rrt:[0,0,0]};
- P.forEach(mi=>FX[s].forEach(a=>{const x=a[mi];o.ar+=x.ar;o.rr+=x.rr;o.da+=x.da;for(let q=0;q<3;q++){o.art[q]+=x.art[q];o.rrt[q]+=x.rrt[q]}}));
- o.has=o.rr>0;o.idx=r1(o.ar,o.rr);o.short=Math.max(0,o.rr-o.ar);o.tod=o.rrt.map((v,q)=>r1(o.art[q],v));
+function fStn(s,P){const subs=[0,1,2,3].map(i=>fSub(s,i,P)),o={s,subs,ar:0,rr:0,rn:0,da:0,art:[0,0,0],rrt:[0,0,0]};
+ P.forEach(mi=>FX[s].forEach(a=>{const x=a[mi];o.ar+=x.ar;o.rr+=x.rr;o.rn+=x.rn;o.da+=x.da;for(let q=0;q<3;q++){o.art[q]+=x.art[q];o.rrt[q]+=x.rrt[q]}}));
+ o.has=o.rr>0;o.idx=r1(o.ar,o.rr);o.idn=r1(o.ar,o.rn);o.short=Math.max(0,o.rr-o.ar);o.tod=o.rrt.map((v,q)=>r1(o.art[q],v));
  o.outs=EV.filter(e=>e.t==='outage'&&e.by&&e.by[s]!=null&&inP(e,P));o.outK=o.outs.reduce((a,e)=>a+e.by[s],0);
  o.tripK=subs.reduce((a,x)=>a+x.tripK,0);o.down=o.outK+o.tripK;o.tot=o.short+o.down;o.pe=o.has?o.tot/(o.ar+o.da+o.tot)*100:null;
  o.mv=MONTHS.map((_,mi)=>{let a=0,r=0;FX[s].forEach(x=>{a+=x[mi].ar;r+=x[mi].rr});return r1(a,r)});
@@ -497,6 +549,49 @@ function verdict(o){const L=[tf('vHead',{s:'ST'+o.s,v:pct(o.idx),k:mwh(o.tot),rm
  const notable=o.outs.length||o.low||o.imb||(o.loS&&o.loS.vs<=F_SUB)||o.subs.some(x=>x.trips>=F_TRIP);
  if(!notable)L.push(t('vOk'));else if(!o.same&&o.loS&&o.loS.vs>F_SUB)L.push(tf('vSubOk',{i:INV[o.loS.i].n,v:pct(o.loS.vs)}));
  return L}
+// ---------- Fokus: peta plant ikut design drawing ----------
+// Warna ikut sub (SCADA hanya ada output setiap sub). 'mod' = hasil per modul (dibahagi bilangan string),
+// 'sub' = hasil jumlah sub (sama dengan lajur "berbanding sub biasa" di Langkah 2).
+let mapMet='mod';
+const FIXL=new Map(LAY?LAY.fixes.map(([o,n])=>[n,o]):[]);
+function lcLine(k){const c=LC[k];if(!c)return'';const l=`${c[4]}-${c[5]}-${c[6]}-${c[7]}/${c[7]+1}`,o=FIXL.get(l);
+ return`<br><span style="color:#b8c2cf">${tf('mapTpCell',{l,c:c[6],a:c[7],b:c[7]+1})}${o?' · '+tf('mapTpFix',{o}):''}</span>`}
+function mapTags(s,x){const a=[];if(x.vn!=null&&x.vn<=F_SUB)a.push(t('mapC1'));
+ if(NSTR[s][x.i]<STD_CS)a.push(tf('mapC2',{d:STD_CS-NSTR[s][x.i]}));if(x.vn!=null&&x.vn>=F_IMB)a.push(t('mapC3'));return a}
+function zoneTip(s,i,e){const n=NSTR[s][i],kwp=n*MOD_CS*MOD_KW;let h=`<b>ST${s} · ${INV[i].n}</b> (${s}-${i+1})`;
+ if(!e||!e.o.has)return h+'<br>'+t('mapTpNo');const x=e.x;
+ h+=`<br>${t('mapTpMod')}: <b>${pct(x.vn)}</b> · ${t('mapTpSub')}: <b>${pct(x.vf)}</b>`;
+ h+='<br>'+tf('mapTpCS',{cs:n,m:fmt(n*MOD_CS),kwp:fmt(kwp,1),r:fmt(kwp/SUB_CAP,2)});
+ if(x.mx!=null)h+='<br>'+tf('mapTpPk',{pk:fmt(x.mx,1),p:fmt(x.mx/SUB_CAP*100),cap:fmt(SUB_CAP)});
+ mapTags(s,x).forEach(g=>{h+=`<br><b>${g}</b>`});return h}
+function layoutBlock(SA){if(!LAY)return'';
+ const vOf=x=>mapMet==='mod'?x.vn:x.vf,SUB={},G={};let noData=false;
+ SA.forEach(o=>o.subs.forEach(x=>{SUB[o.s+'-'+(x.i+1)]={o,x}}));
+ LC.forEach((c,k)=>{const key=c[4]+'-'+c[5];(G[key]=G[key]||[]).push(k)});
+ const[X0,Y0,X1,Y1]=LAY.box,lab=(x,y,s,fs,fw,fg,bg,sw)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${fs}" font-weight="${fw}" fill="${fg}" stroke="${bg}" stroke-width="${sw}">${s}</text>`;
+ let svg=`<svg class="lay" viewBox="${X0} ${Y0} ${X1-X0} ${Y1-Y0}" role="img" aria-label="${esc(t('mapT'))}">`,txt='';
+ Object.keys(G).forEach(key=>{const[s,i]=key.split('-').map(Number),e=SUB[key],ok=!!(e&&e.o.has),v=ok?vOf(e.x):null,[bg,fg]=divColor(v,5);if(v==null)noData=true;
+  svg+=`<g class="z" fill="${bg}"${ok?` data-fs="${s}"`:''} data-tip="${esc(zoneTip(s,i-1,e))}">${G[key].map(k=>{const c=LC[k];return`<rect x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}" data-lc="${k}"/>`}).join('')}</g>`;
+  const a=LAY.anchors[key];if(a)txt+=lab(a[0],a[1]-1.5,key,8.5,700,fg,bg,1.8)+lab(a[0],a[1]+7.5,v==null?'–':pct(v),7.5,600,fg,bg,1.8)});
+ LAY.slots.forEach(q=>{svg+=`<rect class="slot" x="${q[0]}" y="${q[1]}" width="${q[2]}" height="${q[3]}" data-tip="${esc(tf('mapTpSlot',{w:`ST${q[4]} ${INV[q[5]-1].n}`}))}"/>`});
+ LAY.clusters.forEach(([n,x,y])=>{const o=SA.find(a=>a.s===n),v=o&&o.has?(mapMet==='mod'?o.idn:o.idx):null;
+  txt+=lab(x,y-1.5,'ST'+n,10,700,'#1c2430','#fff',2)+lab(x,y+8,v==null?'–':pct(v),8,600,'#1c2430','#fff',2)});
+ svg+=txt+'</svg>';
+ // senarai calon tindakan
+ const all=[];SA.forEach(o=>{if(o.has)o.subs.forEach(x=>all.push({o,x,key:o.s+'-'+(x.i+1)}))});
+ const li=(e,v,ex)=>`<li data-fs="${e.o.s}" data-tip="${esc(zoneTip(e.o.s,e.x.i,e))}"><span class="sw" style="background:${divColor(v,5)[0]}"></span><span><b>ST${e.o.s} ${INV[e.x.i].n}</b> <span class="mut2">${e.key}${ex?' · '+ex:''}</span></span><span class="v">${pct(v)}</span></li>`;
+ const list=(h,a)=>`<h5>${h}</h5><ul>${a.length?a.join(''):`<li class="e">${t('mapL0')}</li>`}</ul>`;
+ const L1=all.filter(e=>e.x.vn!=null&&e.x.vn<=F_SUB).sort((a,b)=>a.x.vn-b.x.vn).map(e=>li(e,e.x.vn));
+ const L2=all.filter(e=>NSTR[e.o.s][e.x.i]<STD_CS).sort((a,b)=>(a.x.vf||0)-(b.x.vf||0)).map(e=>{const d=STD_CS-NSTR[e.o.s][e.x.i];return li(e,e.x.vf,tf('mapL2v',{d,m:fmt(d*MOD_CS)}))});
+ const L3=all.filter(e=>e.x.vn!=null&&e.x.vn>=F_IMB).sort((a,b)=>b.x.vn-a.x.vn).map(e=>li(e,e.x.vn));
+ const SL={};LAY.slots.forEach(q=>{const k=`ST${q[4]} ${INV[q[5]-1].n}`;SL[k]=(SL[k]||0)+1});
+ const side=list(t('mapL1'),L1)+list(tf('mapL2',{n:STD_CS}),L2)+list(t('mapL3'),L3)+(LAY.slots.length?`<h5>${t('mapSlotH')}</h5><ul>${Object.entries(SL).map(([w,n])=>`<li><span class="sw" style="background:#fde68a;border:1px dashed #b7791f"></span><span>${tf('mapSlotS',{n,m:fmt(n*MOD_CS),w})}</span></li>`).join('')}</ul>`:'');
+ return`<div class="big" id="fkmap"><h3>${t('mapT')} <span class="mut">(${perLabel(fPer)})</span></h3>
+ <div class="picker">${t('mapBy')} <span class="tabs">${[['mod','mapMod'],['sub','mapSub']].map(([k,l])=>`<button data-met="${k}" class="${mapMet===k?'on':''}">${t(l)}</button>`).join('')}</span></div>
+ <p class="note" style="margin:4px 0 0">${t(mapMet==='mod'?'mapModN':'mapSubN')}</p>${scaleLegend(5)}
+ <div class="lg2" style="margin-top:-4px">${LAY.slots.length?`<span><i style="background:#fde68a;border:1px dashed #b7791f"></i>${t('mapLgSlot')}</span>`:''}${noData?`<span><i style="background:#f3f4f6"></i>${t('fkNoData')}</span>`:''}</div>
+ <div class="mapw"><div class="mapsvg">${svg}</div><div class="mapside">${side}</div></div>
+ <p class="note">${t('mapN1')}</p><p class="note">${t('mapN2')}</p><p class="note">${tf('mapN3',{n:LAY.fixes.length})}</p></div>`}
 function renderFocus(){const P=perMonths(fPer),SA=STS.map(s=>fStn(s,P)),RK=SA.filter(o=>o.has).sort((a,b)=>b.tot-a.tot);
  let html=`<p class="note">${t('fkNote')}</p>`;
  if(!RK.length){$('#main').innerHTML=html+`<p>${t('fkNoData')}</p>`;return}
@@ -524,6 +619,8 @@ function renderFocus(){const P=perMonths(fPer),SA=STS.map(s=>fStn(s,P)),RK=SA.fi
  html+='</table></div>';
  partM.forEach((ms,mi)=>{if(ms.length&&ms.length<STS.length)html+=`<p class="note">${tf('fkPart',{m:mLong(mi),x:stRange(ms)})}</p>`});
  html+=`<p class="note">${t('fkS1n')}</p></div>`;
+ // Peta plant ikut design drawing
+ html+=layoutBlock(SA);
  // Langkah 2
  const cell=(v,s,mi,lab,ref)=>{if(v==null)return'<td class="na">–</td>';const[bg,fg]=divColor(v,5);return`<td style="background:${bg};color:${fg}" data-s="${s}" data-m="${mi}" data-tip="${esc(`<b>${lab} · ${mLong(mi)}</b><br>${pct(v)} ${ref}`)}">${fmt(v,1)}</td>`};
  html+=`<div class="big" id="fk2"><h3>${tf('fkS2',{s:'ST'+cur.s})} <span class="mut">(${perLabel(fPer)})</span></h3>
@@ -540,9 +637,10 @@ function renderFocus(){const P=perMonths(fPer),SA=STS.map(s=>fStn(s,P)),RK=SA.fi
  else{html+=`<div class="wrap"><table><tr><th class="l">${t('thFkSt')}</th><th class="l">${t('thSub')}</th><th>${t('thFkVs')}</th><th>${t('thFkSs')}</th><th>${t('thTrips')}</th><th>${t('thFkLow')}</th><th class="l">${t('thFkTod')}</th><th class="l">${t('thFkHint')}</th></tr>`;
   HID.forEach(({o,x})=>{html+=`<tr data-fs="${o.s}"><td class="l nw"><span class="dot" style="background:${SC[o.s-1]}"></span><b>ST${o.s}</b> <span class="mut2">${pct(o.idx)}</span></td><td class="l nw"><span class="dot" style="background:${INV[x.i].c}"></span><b>${INV[x.i].n}</b></td><td><b>${pct(x.vs)}</b></td><td>${mwh(x.short)}</td><td class="nw">${trip(x)}</td><td>${x.nm?x.low+' / '+x.nm:'–'}</td><td class="l nw">${todCells(x.tod)}</td><td class="hint">${subHint(o,x)}</td></tr>`});
   html+='</table></div>'}
- html+=`</div><details class="big"><summary><b>${t('fkMeth')}</b></summary><ul class="find">${['fkM1','fkM2','fkM3','fkM4','fkM5'].map(k=>`<li>${t(k)}</li>`).join('')}<li>${tf('fkM6',{t:TARIFF.toFixed(3)})}</li></ul></details>`;
+ html+=`</div><details class="big"><summary><b>${t('fkMeth')}</b></summary><ul class="find">${['fkM1','fkM2','fkM3','fkM4','fkM5'].map(k=>`<li>${t(k)}${k==='fkM5'&&LAY?' '+t('fkM5m'):''}</li>`).join('')}<li>${tf('fkM6',{t:TARIFF.toFixed(3)})}</li></ul></details>`;
  $('#main').innerHTML=html;
  $('#main').querySelectorAll('[data-fs]').forEach(el=>el.onclick=()=>{fSel=+el.dataset.fs;render();const b=$('#fk2');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})});
+ $('#main').querySelectorAll('[data-met]').forEach(b=>b.onclick=()=>{mapMet=b.dataset.met;render()});
  $('#main').querySelectorAll('td[data-s][data-m]').forEach(c=>c.onclick=()=>goDaily(+c.dataset.s,c.dataset.m))}
 // ---------- Ringkasan ----------
 function bestPeak(){let b={v:0};STS.forEach(s=>D[s].forEach(d=>{if(d.pk>b.v)b={v:d.pk,s,d:d.d,h:d.pkH}}));return b}
