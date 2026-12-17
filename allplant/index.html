@@ -91,6 +91,7 @@ svg.lay rect.nt{stroke-width:.5;cursor:pointer}svg.lay.hl rect.nt{opacity:.2}svg
 svg.lay g.tg{pointer-events:none}
 .pb{display:inline-block;flex:none;min-width:24px;padding:1px 4px;border-radius:3px;color:#fff;font-size:11px;font-weight:700;text-align:center;line-height:16px}
 .mapside .two{display:flex;flex-direction:column;line-height:1.3}.mapside .v .mut2{font-weight:400}
+.sup{display:inline-block;margin-left:5px;padding:0 5px;border-radius:3px;font-size:10.5px;font-weight:600;line-height:15px;vertical-align:1px;white-space:nowrap}.sup.cs{background:#e9e1fb;color:#4b2fa8}.sup.low{background:#fde2e2;color:#a51d1d}.sup.slight{background:#fdf0d5;color:#8a5a00}.sup.none{background:#eceff3;color:#5b6573}
 .tsw{display:inline-block;width:9px;height:8px;border:1px solid;border-radius:1px;margin:0 2px 0 5px;vertical-align:0}
 @media(max-width:700px){header{padding:8px 10px;gap:8px 14px}main{padding:12px 10px 40px}}
 </style></head><body>
@@ -315,7 +316,7 @@ mapC2:['Kurang {d} combine string daripada standard: calon tambah modul','{d} co
 mapC3:['Jauh atas sub biasa walaupun dah ikut bilangan string: semak bilangan string sebenar atau meter','Far above a typical sub even per module: check the actual string count or the meter'],
 mapN1:['Warna ikut sub inverter sebab SCADA hanya rekod output setiap sub, jadi semua kotak dalam satu sub sama warna. Untuk cari CB atau string yang bermasalah, perlu bacaan arus CB/string atau ujian di site (IR/drone, IV curve).','Colour is per sub inverter because SCADA only records each sub\'s output, so every box in a sub shares one colour. To find the CB or string at fault you need CB/string current readings or site tests (IR/drone, IV curve).'],
 mapN2:['Hanya prestasi masa beroperasi. Outage dan trip tak dikira sebab itu bukan isu modul. Skala sama dengan heatmap di atas (±5%). Klik kotak atau senarai untuk buka station itu di Langkah 2.','Running performance only. Outages and trips are left out because they are not module issues. Same scale as the heatmap above (±5%). Click a box or a list item to open that station in Step 2.'],
-mapN3:['Sumber: design drawing plant layout. 1 kotak = 1 combine string = 2 string × 20 modul 345 W. {n} label ST4 yang tersalah tulis dalam drawing dah dibetulkan; hover kotak untuk tengok.','Source: plant layout design drawing. 1 box = 1 combine string = 2 strings × 20 modules of 345 W. {n} ST4 labels mistyped in the drawing were corrected; hover a box to see.'],
+mapN3:['Sumber: design drawing plant layout. CS = combine string: 1 kotak dalam drawing = 2 string × 20 modul 345 W = 40 modul, masuk satu input combiner box (CB). Sub standard ada 54 CS. {n} label ST4 yang tersalah tulis dalam drawing dah dibetulkan; hover kotak untuk tengok.','Source: plant layout design drawing. CS = combine string: 1 box in the drawing = 2 strings × 20 modules of 345 W = 40 modules, feeding one combiner box (CB) input. A standard sub has 54 CS. {n} ST4 labels mistyped in the drawing were corrected; hover a box to see.'],
 // lapisan cadangan tambah modul (data/proposal.js)
 mapProp:['Dengan modul tambahan (cadangan)','With additional modules (proposal)'],
 modU:['modul','modules'],
@@ -330,6 +331,12 @@ mapPrTpTo:['Ke {w} ({k}) · keutamaan {p}','To {w} ({k}) · priority {p}'],
 mapPrTpSub:['Sub ini: +{s} string · +{kw} kWp · DC/AC {a} → {b}','This sub: +{s} strings · +{kw} kWp · DC/AC {a} → {b}'],
 mapPrTpRsv:['<b>Simpanan {t}</b> · {m} modul<br>{w}: tiada input CB kosong, belum disambung','<b>Reserve {t}</b> · {m} modules<br>{w}: no spare CB input, not connected'],
 mapPrZone:['Cadangan (keutamaan {p}): +{s} string ({tb}) · +{k} kWp · DC/AC {a} → {b}','Proposal (priority {p}): +{s} strings ({tb}) · +{k} kWp · DC/AC {a} → {b}'],
+mapSupL0:['Kurang CS','Fewer CS'],mapSupL1:['Rendah','Low'],mapSupL2:['Rendah sikit','Slightly low'],mapSupL3:['Tiada sebab data','No data case'],
+mapSupT:['Sokongan data: kurang {d} CS berbanding standard, hasil per modul {a}% (13 bln). Kes paling kukuh.','Data support: {d} CS short of standard, output per module {a}% (13 mo). Strongest case.'],
+mapSupT2:['Sokongan data: hasil per modul {a}% (13 bln), {b}% (3 bln akhir). Masalah prestasi, semak punca dulu (arus CB/string, kotoran, bayang).','Data support: output per module {a}% (13 mo), {b}% (last 3 mo). A performance issue: find the cause first (CB/string current, soiling, shading).'],
+mapSupT3:['Sokongan data: hasil per modul rendah sikit, {a}% (13 bln), {b}% (3 bln akhir).','Data support: output per module slightly low, {a}% (13 mo), {b}% (last 3 mo).'],
+mapSupT4:['Tiada sebab dalam data: hasil per modul {a}% (13 bln), setara atau atas median. Tambahan di sini ialah uprate.','No case in the data: output per module {a}% (13 mo), at or above the median. Additions here are an uprate.'],
+mapSupN:['Penanda sokongan data ikut hasil per modul 13 bulan (peta di atas) dan bilangan CS, tanpa kira tempoh yang dipilih. Kurang CS = kurang daripada 54 CS. Rendah = ≤ −2%. Rendah sikit = antara −2% dan 0%. Tiada sebab data = setara atau atas median. Ini tentang keperluan, bukan kelayakan uprate.','Data-support tags use output per module over 13 months (map above) and the CS count, regardless of the selected period. Fewer CS = under 54 CS. Low = ≤ −2%. Slightly low = between −2% and 0%. No data case = at or above the median. This is about need, not eligibility for an uprate.'],
 mapPrNone:['Tiada tambahan dalam cadangan','No additions in the proposal'],
 mapPrN1:['Sumber: lukisan cadangan tambah modul (plant layout 2.0, colour mark-up, Rev A 17/12/2026). Kedudukan ialah tanda ruang kosong, bukan lukisan ukur. Setiap kumpulan disambung ke sub bersebelahan; tag = sub destinasi. Hover jadual baharu atau baris senarai untuk sorot semua jadual sub itu.','Source: module addition proposal drawing (plant layout 2.0, colour mark-up, Rev A 17/12/2026). Positions mark free space; this is not a survey drawing. Each group connects to the adjoining sub; tag = destination sub. Hover a new table or a list row to highlight all tables of that sub.'],
 mapPrN2:['Modul baharu {w} W, 1 string = {n} modul. String setiap sub = jumlah modul ÷ {n}, bundar ke bawah. DC/AC = kWp ÷ {ac} kW setiap sub, asas yang diguna dalam cadangan. Warna heatmap (dipudarkan) masih tunjuk prestasi semasa.','New modules {w} W, 1 string = {n} modules. Strings per sub = total modules ÷ {n}, rounded down. DC/AC = kWp ÷ {ac} kW per sub, the basis used in the proposal. The (faded) heatmap colours still show current performance.']
@@ -592,8 +599,13 @@ let mapProp=false;
 const subName=k=>{const[s,i]=k.split('-');return`ST${s} ${INV[i-1].n}`};
 const tSz=c=>PRP.types[c][0]+'×'+PRP.types[c][1];
 const tbChips=o=>Object.entries(o).map(([c,n])=>`<i class="tsw" style="background:${PCOL[c][0]};border-color:${PCOL[c][1]}"></i>${n}`).join('');
+const SUPK=['cs','low','slight','none'];
+function dataSup(k){const[s,i]=k.split('-').map(Number),x=fSub(s,i-1,perMonths('all')),y=fSub(s,i-1,perMonths('l3')),n=NSTR[s][i-1];
+ const c=n<STD_CS?0:x.vn!=null&&x.vn<=F_SUB?1:x.vn!=null&&x.vn<0?2:3,f=v=>v==null?'–':(v>0?'+':'')+v.toFixed(1);
+ return{k:SUPK[c],lab:t('mapSupL'+c),c,a:f(x.vn),b:f(y.vn),d:STD_CS-n}}
+function supText(k){const u=dataSup(k);return tf(['mapSupT','mapSupT2','mapSupT3','mapSupT4'][u.c],u)}
 function propLine(k){const r=PRP.subs[k];if(!r)return'<br>'+t('mapPrNone');
- return'<br><b>'+tf('mapPrZone',{p:r.p,s:r.str,tb:Object.entries(r.t).map(([c,n])=>n+' × '+tSz(c)).join(', '),k:fmt(r.kwp,1),a:r.dcac[0].toFixed(3),b:r.dcac[1].toFixed(3)})+'</b>'}
+ return'<br><i style="color:#c9d2de">'+supText(k)+'</i><br><b>'+tf('mapPrZone',{p:r.p,s:r.str,tb:Object.entries(r.t).map(([c,n])=>n+' × '+tSz(c)).join(', '),k:fmt(r.kwp,1),a:r.dcac[0].toFixed(3),b:r.dcac[1].toFixed(3)})+'</b>'}
 function ntTip(q){const m=PRP.types[q.c][2];if(q.s==='R')return tf('mapPrTpRsv',{t:tSz(q.c),m,w:subName(PRP.reserve.sub)});
  const r=PRP.subs[q.s];return tf('mapPrTpNew',{t:tSz(q.c),m})+'<br>'+tf('mapPrTpTo',{w:subName(q.s),k:q.s,p:r.p})+'<br>'+tf('mapPrTpSub',{s:r.str,kw:fmt(r.kwp,1),a:r.dcac[0].toFixed(3),b:r.dcac[1].toFixed(3)})}
 const FIXL=new Map(LAY?LAY.fixes.map(([o,n])=>[n,o]):[]);
@@ -644,7 +656,7 @@ function layoutBlock(SA){if(!LAY)return'';
  const SL={};LAY.slots.forEach(q=>{const k=`ST${q[4]} ${INV[q[5]-1].n}`;SL[k]=(SL[k]||0)+1});
  const ks=pv?Object.keys(PRP.subs).sort((a,b)=>PRP.subs[a].p-PRP.subs[b].p||a.localeCompare(b,'en',{numeric:true})):[],TT=pv?PRP.total:null;
  const side=pv?`<h5>${t('mapPrH')}</h5><p class="note" style="margin:0 0 6px">${tf('mapPrSum',{n:fmt(TT.n),m:fmt(TT.str*PRP.strMod),w:PRP.modW,s:TT.str,k:fmt(TT.kwp,1),a:TT.dcac[0].toFixed(3),b:TT.dcac[1].toFixed(3)})}</p><ul>`
-  +ks.map(k=>{const r=PRP.subs[k],[s,i]=k.split('-').map(Number);return`<li data-fs="${s}" data-ns="${k}" data-tip="${esc(zoneTip(s,i-1,SUB[k]))}"><span class="pb" style="background:${PRC[r.p]}">P${r.p}</span><span class="two"><span><b>${subName(k)}</b> <span class="mut2">${k}${tbChips(r.t)}</span></span><span class="mut2">DC/AC ${r.dcac[0].toFixed(3)} → ${r.dcac[1].toFixed(3)}</span></span><span class="v">+${r.str} str<br><span class="mut2">+${fmt(r.kwp,1)} kWp</span></span></li>`}).join('')
+  +ks.map(k=>{const r=PRP.subs[k],[s,i]=k.split('-').map(Number);return`<li data-fs="${s}" data-ns="${k}" data-tip="${esc(zoneTip(s,i-1,SUB[k]))}"><span class="pb" style="background:${PRC[r.p]}">P${r.p}</span><span class="two"><span><b>${subName(k)}</b> <span class="mut2">${k}${tbChips(r.t)}</span><span class="sup ${dataSup(k).k}">${dataSup(k).lab}</span></span><span class="mut2">DC/AC ${r.dcac[0].toFixed(3)} → ${r.dcac[1].toFixed(3)}</span></span><span class="v">+${r.str} str<br><span class="mut2">+${fmt(r.kwp,1)} kWp</span></span></li>`}).join('')
   +`</ul><p class="note">${tf('mapPrRsv',{k:PRP.reserve.t.K,g:PRP.reserve.t.g,w:subName(PRP.reserve.sub)})}</p>`
  :list(t('mapL1'),L1)+list(tf('mapL2',{n:STD_CS}),L2)+list(t('mapL3'),L3)+(LAY.slots.length?`<h5>${t('mapSlotH')}</h5><ul>${Object.entries(SL).map(([w,n])=>`<li><span class="sw" style="background:#fde68a;border:1px dashed #b7791f"></span><span>${tf('mapSlotS',{n,m:fmt(n*MOD_CS),w})}</span></li>`).join('')}</ul>`:'');
  return`<div class="big" id="fkmap"><h3>${t('mapT')} <span class="mut">(${perLabel(fPer)})</span></h3>
@@ -654,7 +666,7 @@ function layoutBlock(SA){if(!LAY)return'';
  <div class="lg2">${t('mapPrLgT')} ${[1,2,3].map(p=>`<span class="pb" style="background:${PRC[p]}">${tf('mapPrP',{p})}</span>`).join('')}<span class="pb" style="background:${PRC[0]}">RSV</span> ${t('mapPrLgR')}</div>`:''}
  <div class="lg2" style="margin-top:-4px">${!pv&&LAY.slots.length?`<span><i style="background:#fde68a;border:1px dashed #b7791f"></i>${t('mapLgSlot')}</span>`:''}${noData?`<span><i style="background:#f3f4f6"></i>${t('fkNoData')}</span>`:''}</div>
  <div class="mapw"><div class="mapsvg">${svg}</div><div class="mapside">${side}</div></div>
- ${pv?`<p class="note">${t('mapPrN1')}</p><p class="note">${tf('mapPrN2',{w:PRP.modW,n:PRP.strMod,ac:PRP.acKw})}</p>`:''}<p class="note">${t('mapN1')}</p><p class="note">${t('mapN2')}</p><p class="note">${tf('mapN3',{n:LAY.fixes.length})}</p></div>`}
+ ${pv?`<p class="note">${t('mapPrN1')}</p><p class="note">${t('mapSupN')}</p><p class="note">${tf('mapPrN2',{w:PRP.modW,n:PRP.strMod,ac:PRP.acKw})}</p>`:''}<p class="note">${t('mapN1')}</p><p class="note">${t('mapN2')}</p><p class="note">${tf('mapN3',{n:LAY.fixes.length})}</p></div>`}
 function renderFocus(){const P=perMonths(fPer),SA=STS.map(s=>fStn(s,P)),RK=SA.filter(o=>o.has).sort((a,b)=>b.tot-a.tot);
  let html=`<p class="note">${t('fkNote')}</p>`;
  if(!RK.length){$('#main').innerHTML=html+`<p>${t('fkNoData')}</p>`;return}
