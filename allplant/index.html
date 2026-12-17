@@ -84,6 +84,14 @@ svg.lay text{pointer-events:none;paint-order:stroke;stroke-linejoin:round;font-f
 .mapside .sw{flex:none;width:12px;height:10px;border-radius:2px}
 .mapside .v{margin-left:auto;padding-left:8px;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
 .mapside li.e{color:var(--mut)}
+.chk{display:inline-flex;gap:6px;align-items:center;margin-left:10px;padding:3px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-weight:600;cursor:pointer;white-space:nowrap}
+.chk:has(input:checked){background:#fff7d6;border-color:#d6a700}.chk input{width:15px;height:15px;margin:0;accent-color:#0f3a68}
+svg.lay.pv g.z rect{opacity:.55}
+svg.lay rect.nt{stroke-width:.5;cursor:pointer}svg.lay.hl rect.nt{opacity:.2}svg.lay.hl rect.nt.on{opacity:1;stroke-width:1}
+svg.lay g.tg{pointer-events:none}
+.pb{display:inline-block;flex:none;min-width:24px;padding:1px 4px;border-radius:3px;color:#fff;font-size:11px;font-weight:700;text-align:center;line-height:16px}
+.mapside .two{display:flex;flex-direction:column;line-height:1.3}.mapside .v .mut2{font-weight:400}
+.tsw{display:inline-block;width:9px;height:8px;border:1px solid;border-radius:1px;margin:0 2px 0 5px;vertical-align:0}
 @media(max-width:700px){header{padding:8px 10px;gap:8px 14px}main{padding:12px 10px 40px}}
 </style></head><body>
 <header>
@@ -103,6 +111,7 @@ svg.lay text{pointer-events:none;paint-order:stroke;stroke-linejoin:round;font-f
 <div class="tip" id="tip"></div>
 <script src="data/stations.js"></script>
 <script src="data/layout.js"></script>
+<script src="data/proposal.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const PV=window.PV;
@@ -306,7 +315,24 @@ mapC2:['Kurang {d} combine string daripada standard: calon tambah modul','{d} co
 mapC3:['Jauh atas sub biasa walaupun dah ikut bilangan string: semak bilangan string sebenar atau meter','Far above a typical sub even per module: check the actual string count or the meter'],
 mapN1:['Warna ikut sub inverter sebab SCADA hanya rekod output setiap sub, jadi semua kotak dalam satu sub sama warna. Untuk cari CB atau string yang bermasalah, perlu bacaan arus CB/string atau ujian di site (IR/drone, IV curve).','Colour is per sub inverter because SCADA only records each sub\'s output, so every box in a sub shares one colour. To find the CB or string at fault you need CB/string current readings or site tests (IR/drone, IV curve).'],
 mapN2:['Hanya prestasi masa beroperasi. Outage dan trip tak dikira sebab itu bukan isu modul. Skala sama dengan heatmap di atas (±5%). Klik kotak atau senarai untuk buka station itu di Langkah 2.','Running performance only. Outages and trips are left out because they are not module issues. Same scale as the heatmap above (±5%). Click a box or a list item to open that station in Step 2.'],
-mapN3:['Sumber: design drawing plant layout. 1 kotak = 1 combine string = 2 string × 20 modul 345 W. {n} label ST4 yang tersalah tulis dalam drawing dah dibetulkan; hover kotak untuk tengok.','Source: plant layout design drawing. 1 box = 1 combine string = 2 strings × 20 modules of 345 W. {n} ST4 labels mistyped in the drawing were corrected; hover a box to see.']
+mapN3:['Sumber: design drawing plant layout. 1 kotak = 1 combine string = 2 string × 20 modul 345 W. {n} label ST4 yang tersalah tulis dalam drawing dah dibetulkan; hover kotak untuk tengok.','Source: plant layout design drawing. 1 box = 1 combine string = 2 strings × 20 modules of 345 W. {n} ST4 labels mistyped in the drawing were corrected; hover a box to see.'],
+// lapisan cadangan tambah modul (data/proposal.js)
+mapProp:['Dengan modul tambahan (cadangan)','With additional modules (proposal)'],
+modU:['modul','modules'],
+mapPrH:['Cadangan tambah modul ikut sub','Proposed additions by sub'],
+mapPrSum:['{n} jadual baharu · {m} modul {w} W ({s} string) · +{k} kWp · DC/AC keseluruhan {a} → {b}','{n} new tables · {m} modules of {w} W ({s} strings) · +{k} kWp · overall DC/AC {a} → {b}'],
+mapPrRsv:['Simpanan: {k} jadual pink dan {g} jadual kelabu di {w}, belum disambung sebab tiada input CB kosong.','Reserve: {k} pink and {g} grey tables at {w}, not connected because there is no spare CB input.'],
+mapPrP:['Keutamaan {p}','Priority {p}'],
+mapPrLgT:['Tag = sub destinasi, warna tag = keutamaan:','Tag = destination sub, tag colour = priority:'],
+mapPrLgR:['simpanan','reserve'],
+mapPrTpNew:['<b>Jadual baharu {t}</b> · {m} modul','<b>New table {t}</b> · {m} modules'],
+mapPrTpTo:['Ke {w} ({k}) · keutamaan {p}','To {w} ({k}) · priority {p}'],
+mapPrTpSub:['Sub ini: +{s} string · +{kw} kWp · DC/AC {a} → {b}','This sub: +{s} strings · +{kw} kWp · DC/AC {a} → {b}'],
+mapPrTpRsv:['<b>Simpanan {t}</b> · {m} modul<br>{w}: tiada input CB kosong, belum disambung','<b>Reserve {t}</b> · {m} modules<br>{w}: no spare CB input, not connected'],
+mapPrZone:['Cadangan (keutamaan {p}): +{s} string ({tb}) · +{k} kWp · DC/AC {a} → {b}','Proposal (priority {p}): +{s} strings ({tb}) · +{k} kWp · DC/AC {a} → {b}'],
+mapPrNone:['Tiada tambahan dalam cadangan','No additions in the proposal'],
+mapPrN1:['Sumber: lukisan cadangan tambah modul (plant layout 2.0, colour mark-up, Rev A 17/12/2026). Kedudukan ialah tanda ruang kosong, bukan lukisan ukur. Setiap kumpulan disambung ke sub bersebelahan; tag = sub destinasi. Hover jadual baharu atau baris senarai untuk sorot semua jadual sub itu.','Source: module addition proposal drawing (plant layout 2.0, colour mark-up, Rev A 17/12/2026). Positions mark free space; this is not a survey drawing. Each group connects to the adjoining sub; tag = destination sub. Hover a new table or a list row to highlight all tables of that sub.'],
+mapPrN2:['Modul baharu {w} W, 1 string = {n} modul. String setiap sub = jumlah modul ÷ {n}, bundar ke bawah. DC/AC = kWp ÷ {ac} kW setiap sub, asas yang diguna dalam cadangan. Warna heatmap (dipudarkan) masih tunjuk prestasi semasa.','New modules {w} W, 1 string = {n} modules. Strings per sub = total modules ÷ {n}, rounded down. DC/AC = kWp ÷ {ac} kW per sub, the basis used in the proposal. The (faded) heatmap colours still show current performance.']
 };
 const t=k=>(TX[k]||[k,k])[LANG==='ms'?0:1];
 const tf=(k,o)=>t(k).replace(/\{(\w+)\}/g,(_,x)=>o[x]!=null?o[x]:'');
@@ -459,6 +485,10 @@ document.addEventListener('mousemove',e=>{const el=e.target.closest&&e.target.cl
  const x=(e.clientX-r.left)*vb.width/r.width,i=Math.max(0,Math.min(n-1,Math.round((x-L)/iw*(n-1))));
  const xh=svg.querySelector('.xh');if(xh){if(lastXh&&lastXh!==xh)hideXh();const px=L+iw*i/Math.max(1,n-1);xh.setAttribute('x1',px);xh.setAttribute('x2',px);xh.setAttribute('visibility','visible');lastXh=xh}
  tip.innerHTML=`<b>${info.xs[i]}</b>`+info.series.map(s=>`<br><span style="color:${s.color}">●</span> ${s.name}: ${s.vals[i]==null?'–':fmt(s.vals[i],1)+' '+(info.unit||'kW')}`).join('');placeTip(e)});
+// lapisan cadangan: hover jadual baharu / zon sub / baris senarai -> sorot semua jadual baharu sub itu
+document.addEventListener('mouseover',e=>{const svg=document.querySelector('svg.lay.pv');if(!svg)return;
+ const el=e.target.closest&&e.target.closest('[data-ns]'),ns=el?el.dataset.ns:'';if(svg._ns===ns)return;svg._ns=ns;
+ svg.classList.toggle('hl',!!ns);svg.querySelectorAll('rect.nt').forEach(r=>r.classList.toggle('on',r.dataset.ns===ns))});
 function attach(root,map){root.querySelectorAll('svg[data-id]').forEach(s=>s._tip=map[s.dataset.id])}
 // ---------- keadaan ----------
 const VIEWS=['focus','sum','daily','monthly','rank','p110','ev'];
@@ -553,29 +583,56 @@ function verdict(o){const L=[tf('vHead',{s:'ST'+o.s,v:pct(o.idx),k:mwh(o.tot),rm
 // Warna ikut sub (SCADA hanya ada output setiap sub). 'mod' = hasil per modul (dibahagi bilangan string),
 // 'sub' = hasil jumlah sub (sama dengan lajur "berbanding sub biasa" di Langkah 2).
 let mapMet='mod';
+// Cadangan tambah modul (data/proposal.js): lapisan atas peta, dipapar bila checkbox ditanda. Tanpa fail itu, checkbox tak muncul.
+const PRP=LAY&&window.PROPOSAL||null;
+const PT=PRP?PRP.tables.split(';').map(r=>{const a=r.split(',');return{x:+a[0],y:+a[1],w:+a[2],h:+a[3],c:a[4],s:a[5]}}):[];
+const PCOL={Y:['#fde047','#a16207'],G:['#4ade80','#15803d'],B:['#8b9cf7','#3341b8'],P:['#d8a8f0','#8b2fa8'],K:['#f9a8d4','#d0247f'],O:['#fdba74','#d2560f'],g:['#e2e5e9','#6b7280']};
+const PRC={1:'#c01818',2:'#e07010',3:'#304870',0:'#1c1c1c'};
+let mapProp=false;
+const subName=k=>{const[s,i]=k.split('-');return`ST${s} ${INV[i-1].n}`};
+const tSz=c=>PRP.types[c][0]+'×'+PRP.types[c][1];
+const tbChips=o=>Object.entries(o).map(([c,n])=>`<i class="tsw" style="background:${PCOL[c][0]};border-color:${PCOL[c][1]}"></i>${n}`).join('');
+function propLine(k){const r=PRP.subs[k];if(!r)return'<br>'+t('mapPrNone');
+ return'<br><b>'+tf('mapPrZone',{p:r.p,s:r.str,tb:Object.entries(r.t).map(([c,n])=>n+' × '+tSz(c)).join(', '),k:fmt(r.kwp,1),a:r.dcac[0].toFixed(3),b:r.dcac[1].toFixed(3)})+'</b>'}
+function ntTip(q){const m=PRP.types[q.c][2];if(q.s==='R')return tf('mapPrTpRsv',{t:tSz(q.c),m,w:subName(PRP.reserve.sub)});
+ const r=PRP.subs[q.s];return tf('mapPrTpNew',{t:tSz(q.c),m})+'<br>'+tf('mapPrTpTo',{w:subName(q.s),k:q.s,p:r.p})+'<br>'+tf('mapPrTpSub',{s:r.str,kw:fmt(r.kwp,1),a:r.dcac[0].toFixed(3),b:r.dcac[1].toFixed(3)})}
 const FIXL=new Map(LAY?LAY.fixes.map(([o,n])=>[n,o]):[]);
 function lcLine(k){const c=LC[k];if(!c)return'';const l=`${c[4]}-${c[5]}-${c[6]}-${c[7]}/${c[7]+1}`,o=FIXL.get(l);
  return`<br><span style="color:#b8c2cf">${tf('mapTpCell',{l,c:c[6],a:c[7],b:c[7]+1})}${o?' · '+tf('mapTpFix',{o}):''}</span>`}
 function mapTags(s,x){const a=[];if(x.vn!=null&&x.vn<=F_SUB)a.push(t('mapC1'));
  if(NSTR[s][x.i]<STD_CS)a.push(tf('mapC2',{d:STD_CS-NSTR[s][x.i]}));if(x.vn!=null&&x.vn>=F_IMB)a.push(t('mapC3'));return a}
-function zoneTip(s,i,e){const n=NSTR[s][i],kwp=n*MOD_CS*MOD_KW;let h=`<b>ST${s} · ${INV[i].n}</b> (${s}-${i+1})`;
- if(!e||!e.o.has)return h+'<br>'+t('mapTpNo');const x=e.x;
+function zoneTip(s,i,e){const n=NSTR[s][i],kwp=n*MOD_CS*MOD_KW,pv=mapProp&&PRP,pl=pv?propLine(s+'-'+(i+1)):'';let h=`<b>ST${s} · ${INV[i].n}</b> (${s}-${i+1})`;
+ if(!e||!e.o.has)return h+'<br>'+t('mapTpNo')+pl;const x=e.x;
  h+=`<br>${t('mapTpMod')}: <b>${pct(x.vn)}</b> · ${t('mapTpSub')}: <b>${pct(x.vf)}</b>`;
- h+='<br>'+tf('mapTpCS',{cs:n,m:fmt(n*MOD_CS),kwp:fmt(kwp,1),r:fmt(kwp/SUB_CAP,2)});
+ h+='<br>'+tf('mapTpCS',{cs:n,m:fmt(n*MOD_CS),kwp:fmt(kwp,1),r:pv?(kwp/PRP.acKw).toFixed(3):fmt(kwp/SUB_CAP,2)});
  if(x.mx!=null)h+='<br>'+tf('mapTpPk',{pk:fmt(x.mx,1),p:fmt(x.mx/SUB_CAP*100),cap:fmt(SUB_CAP)});
- mapTags(s,x).forEach(g=>{h+=`<br><b>${g}</b>`});return h}
+ mapTags(s,x).forEach(g=>{h+=`<br><b>${g}</b>`});return h+pl}
 function layoutBlock(SA){if(!LAY)return'';
- const vOf=x=>mapMet==='mod'?x.vn:x.vf,SUB={},G={};let noData=false;
+ const vOf=x=>mapMet==='mod'?x.vn:x.vf,SUB={},G={},pv=!!(mapProp&&PRP);let noData=false;
  SA.forEach(o=>o.subs.forEach(x=>{SUB[o.s+'-'+(x.i+1)]={o,x}}));
  LC.forEach((c,k)=>{const key=c[4]+'-'+c[5];(G[key]=G[key]||[]).push(k)});
+ // lapisan cadangan: label yang jatuh atas jadual baharu atau tag dialih sedikit. Label sub ke lajur sel sub itu yang terdekat
+ // (contoh 8-3 di lorong tengah); label station ke ruang kosong terdekat.
+ const OB=pv?PT.concat(PRP.tags.map(([x,y,w,h])=>({x:x-w*.18,y:y-h*.18,w:w*1.36,h:h*1.36}))):[];
+ const clear=(x,y,hw,up,dn)=>!OB.some(q=>x+hw>q.x&&x-hw<q.x+q.w&&y+dn>q.y&&y-up<q.y+q.h);
+ const freeAnchor=(key,a)=>{if(!pv||!a||clear(a[0],a[1],11.5,8,16.5))return a;let b=null;
+  [a[0],...new Set(G[key].map(k=>+(LC[k][0]+LC[k][2]/2).toFixed(1)))].forEach(x=>{for(let dy=-6;dy<=6;dy+=2){const d=Math.abs(x-a[0])+3*Math.abs(dy);if((!b||d<b[2])&&clear(x,a[1]+dy,11.5,8,16.5))b=[x,a[1]+dy,d]}});return b?[b[0],b[1]]:a};
+ const freeSt=(x,y)=>{if(!pv||clear(x,y,15,10,10))return[x,y];let b=null;
+  for(let dy=-16;dy<=16;dy+=2)for(let dx=-30;dx<=30;dx+=2){const d=dx*dx+2*dy*dy;if((!b||d<b[2])&&clear(x+dx,y+dy,15,10,10))b=[x+dx,y+dy,d]}return b?[b[0],b[1]]:[x,y]};
  const[X0,Y0,X1,Y1]=LAY.box,lab=(x,y,s,fs,fw,fg,bg,sw)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${fs}" font-weight="${fw}" fill="${fg}" stroke="${bg}" stroke-width="${sw}">${s}</text>`;
- let svg=`<svg class="lay" viewBox="${X0} ${Y0} ${X1-X0} ${Y1-Y0}" role="img" aria-label="${esc(t('mapT'))}">`,txt='';
+ let svg=`<svg class="lay${pv?' pv':''}" viewBox="${X0} ${Y0} ${X1-X0} ${Y1-Y0}" role="img" aria-label="${esc(t('mapT'))}">`,txt='';
  Object.keys(G).forEach(key=>{const[s,i]=key.split('-').map(Number),e=SUB[key],ok=!!(e&&e.o.has),v=ok?vOf(e.x):null,[bg,fg]=divColor(v,5);if(v==null)noData=true;
-  svg+=`<g class="z" fill="${bg}"${ok?` data-fs="${s}"`:''} data-tip="${esc(zoneTip(s,i-1,e))}">${G[key].map(k=>{const c=LC[k];return`<rect x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}" data-lc="${k}"/>`}).join('')}</g>`;
-  const a=LAY.anchors[key];if(a)txt+=lab(a[0],a[1]-1.5,key,8.5,700,fg,bg,1.8)+lab(a[0],a[1]+7.5,v==null?'–':pct(v),7.5,600,fg,bg,1.8)});
- LAY.slots.forEach(q=>{svg+=`<rect class="slot" x="${q[0]}" y="${q[1]}" width="${q[2]}" height="${q[3]}" data-tip="${esc(tf('mapTpSlot',{w:`ST${q[4]} ${INV[q[5]-1].n}`}))}"/>`});
- LAY.clusters.forEach(([n,x,y])=>{const o=SA.find(a=>a.s===n),v=o&&o.has?(mapMet==='mod'?o.idn:o.idx):null;
+  svg+=`<g class="z" fill="${bg}"${ok?` data-fs="${s}"`:''}${pv&&PRP.subs[key]?` data-ns="${key}"`:''} data-tip="${esc(zoneTip(s,i-1,e))}">${G[key].map(k=>{const c=LC[k];return`<rect x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}" data-lc="${k}"/>`}).join('')}</g>`;
+  const a=freeAnchor(key,LAY.anchors[key]),pr=pv&&PRP.subs[key];if(a)txt+=lab(a[0],a[1]-1.5,key,8.5,700,fg,bg,1.8)+lab(a[0],a[1]+7.5,v==null?'–':pct(v),7.5,600,fg,bg,1.8)+(pr?lab(a[0],a[1]+16,'+'+pr.str+' str',7,700,PRC[pr.p],'#fff',2.2):'')});
+ // slot kuning lama (ST1) = 10 jadual kuning sub 1-3 dalam cadangan, jadi disembunyikan bila lapisan cadangan dibuka
+ if(!pv)LAY.slots.forEach(q=>{svg+=`<rect class="slot" x="${q[0]}" y="${q[1]}" width="${q[2]}" height="${q[3]}" data-tip="${esc(tf('mapTpSlot',{w:`ST${q[4]} ${INV[q[5]-1].n}`}))}"/>`});
+ LAY.clusters.forEach(([n,x0,y0])=>{const o=SA.find(a=>a.s===n),v=o&&o.has?(mapMet==='mod'?o.idn:o.idx):null,[x,y]=freeSt(x0,y0);
   txt+=lab(x,y-1.5,'ST'+n,10,700,'#1c2430','#fff',2)+lab(x,y+8,v==null?'–':pct(v),8,600,'#1c2430','#fff',2)});
+ if(pv){PT.forEach(q=>{const[f,k]=PCOL[q.c],st=q.s==='R'?'':` data-fs="${q.s.split('-')[0]}"`;
+   svg+=`<rect class="nt" x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" fill="${f}" style="stroke:${k}" data-ns="${q.s}"${st} data-tip="${esc(ntTip(q))}"/>`});
+  // tag ikut kedudukan dalam lukisan cadangan, dibesarkan 1.35x supaya boleh dibaca pada skala peta
+  PRP.tags.forEach(([x,y,w,h,l,p])=>{const K=1.35,W=w*K,H=h*K,cx=x+w/2,cy=y+h/2;
+   svg+=`<g class="tg"><rect x="${(cx-W/2).toFixed(1)}" y="${(cy-H/2).toFixed(1)}" width="${W.toFixed(1)}" height="${H.toFixed(1)}" rx=".8" fill="${PRC[p]}" style="stroke:#fff;stroke-width:.5"/><text x="${cx.toFixed(1)}" y="${(cy+H*.29).toFixed(1)}" text-anchor="middle" font-size="${(H*.74).toFixed(1)}" font-weight="700" fill="#fff">${l}</text></g>`})}
  svg+=txt+'</svg>';
  // senarai calon tindakan
  const all=[];SA.forEach(o=>{if(o.has)o.subs.forEach(x=>all.push({o,x,key:o.s+'-'+(x.i+1)}))});
@@ -585,13 +642,19 @@ function layoutBlock(SA){if(!LAY)return'';
  const L2=all.filter(e=>NSTR[e.o.s][e.x.i]<STD_CS).sort((a,b)=>(a.x.vf||0)-(b.x.vf||0)).map(e=>{const d=STD_CS-NSTR[e.o.s][e.x.i];return li(e,e.x.vf,tf('mapL2v',{d,m:fmt(d*MOD_CS)}))});
  const L3=all.filter(e=>e.x.vn!=null&&e.x.vn>=F_IMB).sort((a,b)=>b.x.vn-a.x.vn).map(e=>li(e,e.x.vn));
  const SL={};LAY.slots.forEach(q=>{const k=`ST${q[4]} ${INV[q[5]-1].n}`;SL[k]=(SL[k]||0)+1});
- const side=list(t('mapL1'),L1)+list(tf('mapL2',{n:STD_CS}),L2)+list(t('mapL3'),L3)+(LAY.slots.length?`<h5>${t('mapSlotH')}</h5><ul>${Object.entries(SL).map(([w,n])=>`<li><span class="sw" style="background:#fde68a;border:1px dashed #b7791f"></span><span>${tf('mapSlotS',{n,m:fmt(n*MOD_CS),w})}</span></li>`).join('')}</ul>`:'');
+ const ks=pv?Object.keys(PRP.subs).sort((a,b)=>PRP.subs[a].p-PRP.subs[b].p||a.localeCompare(b,'en',{numeric:true})):[],TT=pv?PRP.total:null;
+ const side=pv?`<h5>${t('mapPrH')}</h5><p class="note" style="margin:0 0 6px">${tf('mapPrSum',{n:fmt(TT.n),m:fmt(TT.str*PRP.strMod),w:PRP.modW,s:TT.str,k:fmt(TT.kwp,1),a:TT.dcac[0].toFixed(3),b:TT.dcac[1].toFixed(3)})}</p><ul>`
+  +ks.map(k=>{const r=PRP.subs[k],[s,i]=k.split('-').map(Number);return`<li data-fs="${s}" data-ns="${k}" data-tip="${esc(zoneTip(s,i-1,SUB[k]))}"><span class="pb" style="background:${PRC[r.p]}">P${r.p}</span><span class="two"><span><b>${subName(k)}</b> <span class="mut2">${k}${tbChips(r.t)}</span></span><span class="mut2">DC/AC ${r.dcac[0].toFixed(3)} → ${r.dcac[1].toFixed(3)}</span></span><span class="v">+${r.str} str<br><span class="mut2">+${fmt(r.kwp,1)} kWp</span></span></li>`}).join('')
+  +`</ul><p class="note">${tf('mapPrRsv',{k:PRP.reserve.t.K,g:PRP.reserve.t.g,w:subName(PRP.reserve.sub)})}</p>`
+ :list(t('mapL1'),L1)+list(tf('mapL2',{n:STD_CS}),L2)+list(t('mapL3'),L3)+(LAY.slots.length?`<h5>${t('mapSlotH')}</h5><ul>${Object.entries(SL).map(([w,n])=>`<li><span class="sw" style="background:#fde68a;border:1px dashed #b7791f"></span><span>${tf('mapSlotS',{n,m:fmt(n*MOD_CS),w})}</span></li>`).join('')}</ul>`:'');
  return`<div class="big" id="fkmap"><h3>${t('mapT')} <span class="mut">(${perLabel(fPer)})</span></h3>
- <div class="picker">${t('mapBy')} <span class="tabs">${[['mod','mapMod'],['sub','mapSub']].map(([k,l])=>`<button data-met="${k}" class="${mapMet===k?'on':''}">${t(l)}</button>`).join('')}</span></div>
+ <div class="picker">${t('mapBy')} <span class="tabs">${[['mod','mapMod'],['sub','mapSub']].map(([k,l])=>`<button data-met="${k}" class="${mapMet===k?'on':''}">${t(l)}</button>`).join('')}</span>${PRP?`<label class="chk"><input type="checkbox" id="mapProp"${pv?' checked':''}> ${t('mapProp')}</label>`:''}</div>
  <p class="note" style="margin:4px 0 0">${t(mapMet==='mod'?'mapModN':'mapSubN')}</p>${scaleLegend(5)}
- <div class="lg2" style="margin-top:-4px">${LAY.slots.length?`<span><i style="background:#fde68a;border:1px dashed #b7791f"></i>${t('mapLgSlot')}</span>`:''}${noData?`<span><i style="background:#f3f4f6"></i>${t('fkNoData')}</span>`:''}</div>
+ ${pv?`<div class="lg2">${Object.keys(PRP.types).map(c=>`<span><i style="background:${PCOL[c][0]};border:1px solid ${PCOL[c][1]}"></i>${tSz(c)} · ${PRP.types[c][2]} ${t('modU')}${c==='g'?' ('+t('mapPrLgR')+')':''}</span>`).join('')}</div>
+ <div class="lg2">${t('mapPrLgT')} ${[1,2,3].map(p=>`<span class="pb" style="background:${PRC[p]}">${tf('mapPrP',{p})}</span>`).join('')}<span class="pb" style="background:${PRC[0]}">RSV</span> ${t('mapPrLgR')}</div>`:''}
+ <div class="lg2" style="margin-top:-4px">${!pv&&LAY.slots.length?`<span><i style="background:#fde68a;border:1px dashed #b7791f"></i>${t('mapLgSlot')}</span>`:''}${noData?`<span><i style="background:#f3f4f6"></i>${t('fkNoData')}</span>`:''}</div>
  <div class="mapw"><div class="mapsvg">${svg}</div><div class="mapside">${side}</div></div>
- <p class="note">${t('mapN1')}</p><p class="note">${t('mapN2')}</p><p class="note">${tf('mapN3',{n:LAY.fixes.length})}</p></div>`}
+ ${pv?`<p class="note">${t('mapPrN1')}</p><p class="note">${tf('mapPrN2',{w:PRP.modW,n:PRP.strMod,ac:PRP.acKw})}</p>`:''}<p class="note">${t('mapN1')}</p><p class="note">${t('mapN2')}</p><p class="note">${tf('mapN3',{n:LAY.fixes.length})}</p></div>`}
 function renderFocus(){const P=perMonths(fPer),SA=STS.map(s=>fStn(s,P)),RK=SA.filter(o=>o.has).sort((a,b)=>b.tot-a.tot);
  let html=`<p class="note">${t('fkNote')}</p>`;
  if(!RK.length){$('#main').innerHTML=html+`<p>${t('fkNoData')}</p>`;return}
@@ -641,6 +704,7 @@ function renderFocus(){const P=perMonths(fPer),SA=STS.map(s=>fStn(s,P)),RK=SA.fi
  $('#main').innerHTML=html;
  $('#main').querySelectorAll('[data-fs]').forEach(el=>el.onclick=()=>{fSel=+el.dataset.fs;render();const b=$('#fk2');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})});
  $('#main').querySelectorAll('[data-met]').forEach(b=>b.onclick=()=>{mapMet=b.dataset.met;render()});
+ const mp=$('#mapProp');if(mp)mp.onchange=()=>{mapProp=mp.checked;render()};
  $('#main').querySelectorAll('td[data-s][data-m]').forEach(c=>c.onclick=()=>goDaily(+c.dataset.s,c.dataset.m))}
 // ---------- Ringkasan ----------
 function bestPeak(){let b={v:0};STS.forEach(s=>D[s].forEach(d=>{if(d.pk>b.v)b={v:d.pk,s,d:d.d,h:d.pkH}}));return b}
