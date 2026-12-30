@@ -610,6 +610,8 @@ setProp();
 const PCOL={Y:['#fde047','#a16207'],G:['#4ade80','#15803d'],B:['#8b9cf7','#3341b8'],P:['#d8a8f0','#8b2fa8'],K:['#f9a8d4','#d0247f'],O:['#fdba74','#d2560f'],g:['#e2e5e9','#6b7280']};
 const PRC={1:'#c01818',2:'#e07010',3:'#304870',0:'#1c1c1c'};
 let mapProp=false;
+// ?cadangan=3 atau 4 buka peta terus dengan cadangan itu (dipautkan dari page banding proposal)
+const QP=+new URLSearchParams(location.search).get('cadangan');let goMap=PRPS.some(p=>p.id===QP);if(goMap){setProp(QP);mapProp=true}
 const subName=k=>{const[s,i]=k.split('-');return`ST${s} ${INV[i-1].n}`};
 const tSz=c=>PRP.types[c][0]+'×'+PRP.types[c][1];
 const tbChips=o=>Object.entries(o).map(([c,n])=>`<i class="tsw" style="background:${PCOL[c][0]};border-color:${PCOL[c][1]}"></i>${n}`).join('');
@@ -893,5 +895,6 @@ function renderEv(){const CV={ok:'#e3f4e6',night:'#fff1cc',gap:'#fde2c8',supp:'#
  $('#main').innerHTML=html}
 // ---------- mula ----------
 setStatic();buildSt();render();
+if(goMap&&$('#fkmap'))requestAnimationFrame(()=>scrollTo(0,$('#fkmap').getBoundingClientRect().top+scrollY-120));
 </script>
 </body></html>
